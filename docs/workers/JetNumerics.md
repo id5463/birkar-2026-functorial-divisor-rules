@@ -1,471 +1,416 @@
-# Worker JetNumerics report
+# Worker JetNumerics report (wave 1 integrated on `main`; wave 2 supplementary PR open)
 
 Author: **Worker JetNumerics** (independent Lean 4 chapter proof worker under `paper-owner`).
 
-- Branch: `worker/jet-numerics`
-- Pull request: https://github.com/id5463/birkar-2026-functorial-divisor-rules/pull/4 (`#4`)
-- Code-verified head commit at time of writing: `b6dfe0688b47fbc3c88dab51cf1fb28057c0b0d3` (green code CI run: https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50993297113)
-- Final branch head after adding this report: see PR #4 head SHA and its green `Lean Paper CI` status check (this report commit only adds `docs/workers/JetNumerics.md` and triggers its own full PR CI run; paper-owner merges the final green head).
-- `paper-map.json` schema: **2.0.0** (latest `origin/main` `d426e6d98f4db270b27e8747f23eca403f8b5eef` merged into this branch via merge commit `92ed3d6f8399e63594242158a0573f64b81e42fb`; includes CokernelAlgebra integration PR #7 and the latest non-writer reviewer policy in `scripts/source_partition.py`). Legacy v1 IDs from the original task prompt are cross-referenced below.
+## 1. PRs, branches, cloud CI runs, and manifest safety
 
-## 1. Scope, ownership, and proof-integrity compliance
+- Branch: `worker/jet-numerics` (repo `id5463/birkar-2026-functorial-divisor-rules`).
+- Wave 1 PR #4: https://github.com/id5463/birkar-2026-functorial-divisor-rules/pull/4 — **already merged/integrated into `main`** by `paper-owner` (strict integration commit `f3a9009`, integration merge `bb52af6`; final wave-1 head `ae1cd990e19c9ca3bdc14b0400034abd76cdace1` had green CI https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/51035335239). Wave-1 `paper-map.json` statuses and `lean_declarations` were already synced by `paper-owner` on `main`.
+- Wave 2 supplementary PR (this batch): https://github.com/id5463/birkar-2026-functorial-divisor-rules/pull/11 (PR `#11`).
+- Wave 2 code-verified head SHA at time of writing this report: `575937282c4e007bbf4787a0f8bea69e7a025dea`.
+- Wave 2 green cloud CI run URL (`Lean Paper CI`, `conclusion = success` on that code head): https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/51042553897
+- After adding this report (`docs/workers/JetNumerics.md` only; markdown files are not hashed in `proof-manifest.json`), the final branch head is verified by its own `Lean Paper CI` run linked on the wave-2 PR checks (reported to `paper-owner` in the final message).
 
-Files created/modified by this worker (no other paths touched):
-- `Papers/arxiv_2612_25799/JetNumerics.lean` (new, flat under `Papers/arxiv_2612_25799/`)
-- `Papers/arxiv_2612_25799/JetNumericsWronskian.lean` (new, flat)
-- `Papers/arxiv_2612_25799/JetNumericsExamples.lean` (new, flat)
-- `docs/workers/JetNumerics.md` (this report)
+### 1.1 Manifest hash integrity (critical detail after wave-1 merge)
 
-- Untouched root/managed files: `Basic.lean`, `Audit.lean`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `paper-map.json`, `proof-manifest.json`, `inventory-summary.json`, `formalization.yaml`, `scripts/*`, `.github/workflows/*`, root `README.md`, root `AGENTS.md`, `docs/NEXT.md`, `docs/SourceMap.md`, and other workers files.
-- **All Lean builds and audits ran on GitHub Actions only.** Locally only Python arithmetic verification, text checks, `git`, and `gh` were executed (zero local `lake` / `lean` invocations; zero `pwsh` calls).
-- Zero unfinished proof placeholders, zero custom assumptions, zero `megatheorem` usage, zero `native_decide` (`Lean.ofReduceBool`). All declarations pass strict `axiom-audit` with allowlist exactly `{propext, Classical.choice, Quot.sound}`.
-- Source `.tex` / `.pdf` files were read locally for reference only and are never committed. Repo code is original MITNC-1.0 work.
-- Every numerical identity was pre-checked with Python (`math.comb`, `fractions.Fraction`, small determinants) before Lean formalization.
-
-## 2. Cloud CI evidence (`Lean Paper CI`)
-
-| Commit | Cloud run URL | Conclusion | Scope / notes |
-|---|---|---|---|
-| `4ebd4fb759a269cfacf14ba2ee06862f7c700118` | https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50988867642 | success | Batch 1 (`JetNumerics.lean` initial subset) — build + axiom-audit + verify_repo all green |
-| `f41e70f960ad8c54ef6919e49866269184a0ee0f` | https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50989749491 | failure (superseded) | Intermediate build errors in new `JetNumericsWronskian` (transpose notation, Nat.cast lemmas); fixed in later commits |
-| `ac25cef3091a30fa805f40b92e991cadbe5eb1ed` | https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50990914628 | failure (superseded) | Single remaining CharZero instance assumption on Taylor coefficient lemma; fixed |
-| `d4141a3ce8f2f54d6c14985658bf4633869a1eb7` | https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50992285274 | failure (superseded) | Declaration order forward reference to `c_d_zero` in `JetNumerics.lean`; reordered |
-| `b6dfe0688b47fbc3c88dab51cf1fb28057c0b0d3` | https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50993297113 | success | All 3 `JetNumerics*` modules (126 decls) — `lake build` green, strict 3-axiom `axiom-audit` green, `Audit.lean` + `verify_repo.py` green (`WORKER_EXTRA_MODULES_JSON` emitted) |
-
-Verified green stages on the final runs: `lake build` via `lean-action` (all three `JetNumerics*` modules built by glob `Papers.arxiv_2612_25799.+`), strict `axiom-audit v0.1.2` (`--allow propext,Classical.choice,Quot.sound --root Papers.arxiv_2612_25799 --modules-from Papers`), `Audit.lean` `#print axioms`, and `scripts/verify_repo.py` (schema 2.0.0 partition checks + `MANIFEST_AND_FORBIDDEN_TOKEN_CHECK_OK` + `AXIOM_AUDIT_OK`).
-
-## 3. Module table and manifest hashes (for paper-owner `proof-manifest.json` sync)
-
-| Module | File | `def` / `theorem` count | File byte SHA-256 |
-|---|---|---:|---|
-| `Papers.arxiv_2612_25799.JetNumerics` | `Papers/arxiv_2612_25799/JetNumerics.lean` | 47 | `a43ed4ce6764561d365e2cc0a82c6aa2eaf57a88c28b5a6651f0e1cd3ed8a390` |
-| `Papers.arxiv_2612_25799.JetNumericsWronskian` | `Papers/arxiv_2612_25799/JetNumericsWronskian.lean` | 46 | `4028c6215f65df5d7e5f0bb1bcc9fc0ac8e2097ac669428f8ab8a609e5f1e0d7` |
-| `Papers.arxiv_2612_25799.JetNumericsExamples` | `Papers/arxiv_2612_25799/JetNumericsExamples.lean` | 33 | `8a749c77444004edeae3cb8e5044b0053e2939ed9be574b01dba0f7baa4860b1` |
-
-`WORKER_EXTRA_MODULES_JSON` (computed on final committed bytes; also printed by CI step 6):
-
+- Wave-1 modules `JetNumerics.lean`, `JetNumericsWronskian.lean`, `JetNumericsExamples.lean` are now **listed in `proof-manifest.json`** on `main`. To avoid any `verify_repo.py` source-hash mismatch, wave 2 leaves all three **byte-for-byte identical to `proof-manifest.json` hashes** (verified locally with Python SHA-256 over all `proof-manifest.json` entries).
+- All wave-2 new Lean declarations (30 total) live in **one brand-new flat module** `Papers/arxiv_2612_25799/JetNumericsTwisting.lean` (module name `Papers.arxiv_2612_25799.JetNumericsTwisting`, declarations inside namespace `Papers.arxiv_2612_25799.JetNumerics`). No subdirectories were created.
+- The ONLY extra module outside `proof-manifest.json` right now is `Papers/arxiv_2612_25799/JetNumericsTwisting.lean`, so CI on `worker/*` PR prints:
 ```json
-{
-  "Papers/arxiv_2612_25799/JetNumerics.lean": "a43ed4ce6764561d365e2cc0a82c6aa2eaf57a88c28b5a6651f0e1cd3ed8a390",
-  "Papers/arxiv_2612_25799/JetNumericsExamples.lean": "8a749c77444004edeae3cb8e5044b0053e2939ed9be574b01dba0f7baa4860b1",
-  "Papers/arxiv_2612_25799/JetNumericsWronskian.lean": "4028c6215f65df5d7e5f0bb1bcc9fc0ac8e2097ac669428f8ab8a609e5f1e0d7"
-}
+WORKER_EXTRA_MODULES_JSON {"Papers/arxiv_2612_25799/JetNumericsTwisting.lean": "3cb0403a2085b8b8ae7a2122baf130c0930cc663c2e9acbf1c3dd7ac10b18179"}
 ```
+- `proof-manifest.json`, `paper-map.json`, `Basic.lean`, `Audit.lean`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`, `inventory-summary.json`, `formalization.yaml`, `README.md`, `docs/SourceMap.md`, `docs/NEXT.md`, `scripts/*`, `.github/*` are NOT modified by our wave-2 commits (they match `origin/main` merged in).
 
-## 4. Coverage against `paper-map.json` schema 2.0.0 `units`
+### 1.2 Redline and axiom compliance
 
-### 4.0 Separated metric summary (schema 2.0.0 rules)
+- Zero `sorry`, zero `admit`, zero custom `axiom`, zero `megatheorem`, zero `native_decide` (`Lean.ofReduceBool`). Only `propext`, `Classical.choice`, `Quot.sound` used; verified by strict `axiom-audit` in cloud CI.
+- Zero local `lake`/`lean` invocations; zero `pwsh` calls; zero `web_search` calls. Every new formula (matrix `det(u•A)=u^n det A`, twist cancellation, `Module ℚ` factorization with nonzero denominator, `n ∈ {2,3}` multiplicities, `t<1` klt bounds) was checked numerically in Python before Lean formalization.
+- No `.tex`/`.pdf`/`.source/` files committed. Birkar's own results (`prop:2968`, `lem:6725`, `cor:6858`) are never marked as external megatheorems and are never overclaimed as `proved` from partial algebra.
 
-We strictly obey the schema-2 separated counters and `scripts/source_partition.py` `validate_units_policy`:
-- **`theorems_proved` (`theorem_env`, total 61): this PR alone proves 0 of 61 full theorem-like environments.** Every `theorem_env` unit mapped below must remain `status: "in_progress"` with partial `lean_declarations` (never `proved`).
-- **`definitions_formalized` (`content_kind = definition`, total 134): 2 units have their complete definition content covered by real `def`s** and are candidates for `status: "formalized"`: `display_block:363` and `display_block:2632` (both state exactly `r_{d,m} := binom(d+m,d)` and `c_{d,m} := binom(d+m,d+1)`, defined by `r` and `c`). Per policy these require `lean_declarations` and `cloud_run_url` (paper-owner fills from green run).
-- **`equations_proved` (`content_kind = equation`, total 403): 3 pure algebraic display-equation units have their entire equation statement proved** and are candidates for `status: "proved"`:
-  1. `display_block:4733` (lines 4733–4735): `sum_{i=1}^m binom(d+i-1, d) = c_{d,m}` — proved verbatim by `sum_Icc_one_paper_form` (over `Finset.Icc 1 m`) and in 0-based form by `sum_range_choose_eq_c`.
-  2. `display_block:6436` (lines 6436–6442): `q_{d,m} = r_{d,m} - c_{d,m} = ((d+1-m)/(d+1)) binom(d+m,d)` — proved over `Q` (where the fraction lives) by `q_display_bundle_rat` (bundling `q_cast_rat` and `q_eq_formula_rat`); `q` is defined as integer `r - c`.
-  3. `display_block:6816` (lines 6816–6821): Vandermonde binomial determinant `det(binom(a_j,i)) = prod_{i<j}(a_j-a_i) / prod_i i!` — proved for all `a : Fin n -> N` over any `[Field K] [CharZero K]` by `det_binomMat_eq_prod_div_vandermonde` (indices `i, j : Fin n`, `i < j` expressed by `j in Finset.Ioi i`, `v j = (a j : K)`).
-  For all three `equation` units, `status: "proved"` additionally requires (under latest `scripts/source_partition.py` on main `d426e6d`): `cloud_run_url`, `axiom_footprint` (e.g. `["propext", "Classical.choice", "Quot.sound"]` from the green run audit), and an independent non-writer statement-faithfulness review: non-empty `reviewer` and `review_note` with `reviewer != worker` (`worker` recorded as our worker id, e.g. `JetNumerics`, and `reviewer` set by the independent reviewer such as `paper-owner`, NOT by this writer). We intentionally do NOT fabricate reviewer identities or review notes here.
-- **Connective prose (`content_kind = prose_unreviewed`)**: we do not self-assign `reviewed_connective_prose` (which needs reviewer identity and `review_note`). Partial prose units are recommended `in_progress` with the proved helper `lean_declarations`, or left for reviewer workflow.
-- **In-memory policy simulation performed at report-generation time (pure Python, zero repo file writes):** applying the section 6 recommendations to an in-memory copy of latest main `paper-map.json` `units` and running the current repository functions `validate_units_policy` and `compute_stats` from `scripts/source_partition.py` against local TeX PASSED all assertions and produced: `theorems_proved = 0 / 61` (unchanged from main), `theorems_in_progress = 8` (includes the 3 CokernelAlgebra `in_progress` theorem units already on main plus our 5 non-overlapping `in_progress` theorem units), `definitions_formalized = 2 / 134`, `equations_proved = 3 / 403`, `prose_connective_reviewed = 0`. All 13 target units in section 6 were verified still `unmapped` on latest main so there is zero collision with CokernelAlgebra mappings. If paper-owner applies section 6 to `paper-map.json`, `scripts/verify_repo.py` also checks the four machine-generated metric files (`README.md`, `docs/SourceMap.md`, `docs/NEXT.md`, `formalization.yaml`) which paper-owner must regenerate together.
+## 2. Wave-2 coverage details for the three Birkar environments and twisting segment
 
-Legacy v1 cross-reference: the prompt referred to `prose:362-366`. In schema 2.0.0 that span is split into `prose_block:362` (line 362, single word `Put`, tagged `content_kind: definition`) and `display_block:363` (lines 363–366, the actual formulas `r` and `c`). We recommend `formalized` for `display_block:363` (and `display_block:2632`), and leave `prose_block:362` (`Put`) to paper-owner/reviewer handling rather than overclaiming. Also schema 2.0.0 `end_line` includes the closing `\end{...}` line whereas `core_end_line` matches v1 statement end lines.
+### 2.1 `prop:2968` (`prop-relative-jet-divisors`, TeX lines 2968–3031; schema-2 `end_line` = `core_end_line` = 3031)
+- Suggested status: **`in_progress`** (currently `unmapped` on `main`; `theorem_env`, so `in_progress` is valid and never `proved`). Suggested `worker` = `"JetNumerics"`.
+- Personally verified TeX via `read`: hypothesis `p : X → S` smooth separated relative dimension `d`, geometrically integral fibres, `L` invertible, `m ≥ 0` (line 2970); `p_*L` locally free rank `r_{d,m}` commuting with arbitrary base change (line 2972); fibrewise jet map generic isomorphism (lines 2973–2981). `M_m := det P^m_{X/S}(L) ⊗ (det p^* p_* L)^{-1}` at lines 2983–2989; `s_m := det j` at lines 2990–2994; `R_m := Z(s_m)` at lines 2995–2998. Item (3) line bundle isomorphism `eq-relative-jet-divisor-line-bundle` at lines 3018–3026:
+  `O_X(R_m(X/S,L)) ≅ L^{⊗ r_{d,m}} ⊗ ω_{X/S}^{⊗ c_{d,m}} ⊗ (det p^* p_* L)^{-1}` — **the factor `(det p^* p_* L)` on line 3024–3025 indeed carries negative exponent `^{-1}`**. `ω_{X/S} := det Ω^1_{X/S}` at line 3027.
+- What we proved (pure additive commutative group model of Pic/divisor classes, where tensor `⊗` is `+`, `L^{⊗ r}` is `r • L`, and inverse `M^{-1}` is additive `- M` / `+ (-M)`):
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle` — Defines additive Pic class model `r_{d,m} • L + c_{d,m} • K - M` with `- M` for the negative exponent `(det p^* p_* L)^{-1}` (lines 2988, 3025).
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_eq_add_neg` — Shows `- M` equals additive inverse `+ (-M)` for the inverse line bundle factor.
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_eq_Rlin_sub` — Connects `RclassLineBundle` to `Rlin` minus the `det` line bundle class `M`.
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_one_two` — Curve `d=1, m=2` instance: `RclassLineBundle 1 2 L K M = 3 • L + 3 • K - M`.
+  - `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass` — Defines additive model `Pdet - E` of `M_m = det P^m ⊗ (det p^* p_* L)^{-1}` (lines 2983–2989).
+  - `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_eq_add_neg` — Writes `MLineBundleClass` as `Pdet + (-E)` representing tensoring with inverse line bundle.
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat` — Rational `Module ℚ` scalar version of the `prop:2968` line-bundle class model.
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat_factor_c` — Factors out `c_{d,m}` over `Module ℚ` with explicit denominator nonzero hypothesis `c_{d,m} ≠ 0`.
+  - `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat_factor_r` — Factors out `r_{d,m}` over `Module ℚ` unconditionally using `r_{d,m} > 0`.
+  - Explanation of model: `RclassLineBundle d m L K M = r_{d,m} • L + c_{d,m} • K - M` represents `L^{⊗ r_{d,m}} ⊗ ω_{X/S}^{⊗ c_{d,m}} ⊗ (det p^* p_* L)^{-1}` (here `K` models `ω_{X/S}`, `M` models the class of `det p^* p_* L`). `RclassLineBundle_eq_add_neg` proves the negative term is exactly `+ (-M)`; `RclassLineBundle_eq_Rlin_sub` connects to `Rlin` (`r • L + c • K`) minus `M`. `RclassLineBundle_one_two` records the `r_{1,2} = c_{1,2} = 3` instance `3 • L + 3 • K - M`. `MLineBundleClass Pdet E = Pdet - E` models `M_m = det P^m ⊗ (det p^* p_* L)^{-1}`.
+  - Division discipline respected: factorizations involving fractions are stated ONLY over `[Module ℚ V]` with explicit nonzero denominator hypothesis (`RclassLineBundleRat_factor_c` assumes `hc : (c d m : ℚ) ≠ 0`), or use `r_{d,m}` whose positivity (`r_pos`) proves `r_{d,m} ≠ 0` internally (`RclassLineBundleRat_factor_r`). No division in an integer additive group was ever performed.
+- Missing geometric statement (why `in_progress`): all sheaf/scheme geometry — existence of `M_m`, global section `s_m = det j`, zero scheme `R_m = Z(s_m)`; (1) relative effective Cartier / flatness over `S`; (2) arbitrary base change `R_m(X_T/T, g_X^* L) = g_X^* R_m` and geometric-fibre restriction equality; (3) actual sheaf isomorphism `O_X(R_m) ≅ ...`; (4) invariance under family-with-line-bundle isomorphisms. Not formalised and NOT megatheorem-ed.
 
-### 4.1 Unit-by-unit summary table (schema 2.0.0 unit IDs verified against `paper-map.json`)
+### 2.2 `lem:6725` (`lem-wronskian`, TeX lines 6725–6754, `core_end_line` 6753, `eq-wronskian-multiplicity` label at line 6748)
+- Current status on `main`: already **`in_progress`** with 51 wave-1 `lean_declarations` (must stay `in_progress` — full geometric curve statement not formalised). Wave 2 recommends **appending** (set union, never deleting existing entries) the 9 new plane-cubic and klt numerical declarations listed below.
+- Newly proved plane-cubic / `deg A = 3` (`m = 2`) numerical sub-conclusions:
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq` — Defines natural-index parameter sequence `a i` for `(0, 1, n)`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_zero` — Value `planeCubicNatSeq n 0 = 0`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_one` — Value `planeCubicNatSeq n 1 = 1`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_two` — Value `planeCubicNatSeq n 2 = n`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_range_sum` — Computes `∑_{i ∈ range 3} (a i - i) = n - 2` for `(0,1,n)`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubic_wronskianMultiplicity_nat` — Instance of general `wronskianMultiplicity` at `m = 2` for `(0,1,n)` equal to `n - 2`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubic_vanishing_sequence_mem` — Bundles `StrictMono`, `range 3` sum, `m=2` multiplicity, and `n-2 ∈ {0,1}` for `n ∈ {2,3}`.
+  - `Papers.arxiv_2612_25799.JetNumerics.klt_mult_t_bound` — Proves `0 ≤ t * mult < 1` for `0 < t < 1` and multiplicity `mult ∈ {0,1}`.
+  - `Papers.arxiv_2612_25799.JetNumerics.planeCubic_klt_t_bound` — Specializes small `t < 1` klt numeric bound to `n ∈ {2,3}` and multiplicity `n - 2`.
+- Combined with wave-1 `planeCubicSeq` (`![0,1,n]` on `Fin 3`) and `planeCubicSeq_strictMono` / `planeCubic_multiplicity_nonflex` / `planeCubic_multiplicity_flex` (already on `main`):
+  - For `n ∈ ({2, 3} : Finset ℕ)` (`n = 2` or `n = 3`), `(0,1,n)` satisfies `StrictMono` (`0 < 1 < n`), `∑_{i ∈ Finset.range 3} (a i - i) = n - 2`, general `wronskianMultiplicity ... 2 = n - 2` (the `m = 2` instance of `wronskianMultiplicity` from line 6751), and `n - 2 ∈ ({0, 1} : Finset ℕ)`.
+  - `n = 2` gives sequence `(0,1,2)` and multiplicity `0` (non-flex point); `n = 3` gives `(0,1,3)` and multiplicity `1` (simple flex point).
+  - Small parameter `klt` numeric inequality: for `0 < t` and `t < 1` (`t : ℚ`) and multiplicity `mult ∈ {0, 1}`, `0 ≤ t * (mult : ℚ) ∧ t * (mult : ℚ) < 1` (`klt_mult_t_bound`), specialised to `n - 2` for `n ∈ {2,3}` (`planeCubic_klt_t_bound`). These are key numerical sub-conclusions for `lem:6725` and the plane-cubic small-`t` klt mechanism; geometric reducedness/klt of divisors themselves is not formalised here.
+- Remaining unformalised geometric parts of `lem:6725` (same boundary as wave 1): adapted basis existence/independence from vanishing filtration, completed local ring and principal parts identifications, `k((z))` Laurent series determinant valuation with higher-order terms, geometric `m`-jet stability on smooth polarised curve and equality of `R_m` with Wronskian divisor / `mult_x` identification. (Note line 6723 cites Deopurkar–Patel Prop. 3.1 as classical background, but `lem:6725` is a Birkar-paper `theorem_env` and is never megatheorem-eligible.)
 
-| Unit `id` | `unit_type` | `content_kind` | Lines (`start`–`end`, core `core_start`–`core_end`) | Recommended status | Why / scope |
-|---|---|---|---|---|---|
-| `display_block:363` | `display_block` | `definition` | 363–366 (core 363–366) | `formalized` candidate | Complete definition of `r_{d,m}`, `c_{d,m}` via `def r`, `def c` |
-| `display_block:2632` | `display_block` | `definition` | 2632–2636 (core 2632–2636) | `formalized` candidate | Identical `r_{d,m}`, `c_{d,m}` definition display restated in §5 via `def r`, `def c` |
-| `prose_block:362` | `prose_block` | `definition` | 362–362 (core 362–362) | Leave to owner/reviewer | Line 362 is literally the word `Put`; formulas are in `display_block:363` |
-| `prose_block:2637` | `prose_block` | `prose_unreviewed` | 2637–2639 (core 2637–2637) | `in_progress` (or reviewer) | States `r_{d,0}=1`, `c_{d,0}=0` (`r_d_zero`, `c_d_zero`) plus prose on following text; pure boundary values proved |
-| `display_block:4733` | `display_block` | `equation` | 4733–4735 (core 4733–4735) | `proved` candidate (`equation`) | Full equation `sum_{i=1}^m binom(d+i-1,d) = c_{d,m}` proved (`sum_Icc_one_paper_form`) |
-| `display_block:6436` | `display_block` | `equation` | 6436–6442 (core 6436–6442) | `proved` candidate (`equation`) | Full `q_{d,m} = r-c = ((d+1-m)/(d+1)) r` identity proved over `Q` (`q_display_bundle_rat`) |
-| `display_block:6816` | `display_block` | `equation` | 6816–6821 (core 6816–6821) | `proved` candidate (`equation`) | Full binomial Vandermonde determinant quotient formula proved (`det_binomMat_eq_prod_div_vandermonde`) |
-| `prose_block:4903` | `prose_block` | `prose_unreviewed` | 4903–4906 (core 4903–4905) | `in_progress` | Quotes `m r_{d,m} = (d+1)c_{d,m}` inside prose/proof end (`mul_r_eq` proves scalar identity); prose itself is connective |
-| `prose_block:6443` | `prose_block` | `prose_unreviewed` | 6443–6446 (core 6443–6446) | `in_progress` | Prose lines 6443–6446 stating `q_{d,m}>0` for `m<=d`, `q_{d,d+1}=0` and geometric consequences; numeric inequalities proved, geometric jet-isomorphism consequence not proved |
-| `display_block:6447` | `display_block` | `equation` | 6447–6449 (core 6447–6449) | `in_progress` (or unmapped) | Display `X = P^d, -K_X = (d+1)H` (geometric model identification, not proved here) |
-| `display_block:3453` | `display_block` | `definition` | 3453–3455 (core 3453–3455) | `in_progress` | `D_m := R_m + c_{d,m}B` in `prop:3336` proof; only abstract coefficient group model `Dlin` provided, not geometric divisor definition |
-| `prop:3336` | `theorem_env` | `theorem` | 3336–3401 (core 3336–3400) | `in_progress` (`theorem_env`) | Pure `D_m`/`R_m` linear coefficient identities proved; full relative jet divisor proposition open |
-| `prop:4446` | `theorem_env` | `theorem` | 4446–4467 (core 4446–4466) | `in_progress` (`theorem_env`) | Only numerical `q` vanishing criterion proved; projective space jet morphism statements open |
-| `exa:6471` | `theorem_env` | `theorem` | 6471–6536 (core 6471–6535) | `in_progress` (`theorem_env`) | Del Pezzo binomial/coefficient arithmetic proved; surface geometry open |
-| `lem:6725` | `theorem_env` | `theorem` | 6725–6754 (core 6725–6753) | `in_progress` (`theorem_env`) | Wronskian pure algebraic core proved; curve geometry and `R_m` divisor identification open |
-| `cor:6858` | `theorem_env` | `theorem` | 6858–6884 (core 6858–6883) | `in_progress` (`theorem_env`) | Fibre degree and genus-one `ell^2` arithmetic proved; relative family geometry/flatness open |
-| `lem:4655` | `theorem_env` | `theorem` | 4655–4692 (core 4655–4691) | Not claimed by this worker | Only proof-local equation unit `display_block:4733` proved; main lemma untouched (owner of `lem:4655` decides) |
-| `prop:4847` | `theorem_env` | `theorem` | 4847–4869 (core 4847–4868) | Not claimed by this worker | Only scalar identity `mul_r_eq` from its proof (`prose_block:4903`) proved; main proposition untouched |
+### 2.3 `cor:6858` (`cor-relative-wronskians`; item id `cor:6858`)
+- Line numbers: TeX statement environment spans lines 6858–6883 (`\end{cor}` at line 6883), proof lines 6885–6897. In schema 2.0.0 `paper-map.json` the unit `cor:6858` has `end_line = 6884` and `core_end_line = 6883` (the v1 `end_line = 6883` equals v2 `core_end_line`).
+- Current status on `main`: already `in_progress` with 18 wave-1 `lean_declarations`; wave 2 leaves its `lean_declarations` unchanged and keeps it `in_progress`.
+- Already proved numerical conclusions (all on `main`): fibre degree `(m+1)(ℓ + m(g-1))` in `ℤ`/`ℚ`/`deg` hom forms, genus-one `m = ℓ - 1` from `m + 1 = ℓ` (`ℓ > 0`) and degree `ℓ²`, explicit `ℓ = 3, m = 2` degree `9 = 3²`, `r_{1,2} = 3`, `c_{1,2} = 3`, `R_2` class model `3•A + 3•K`.
+- Missing family geometry: `p : 𝒳 → T` smooth projective relative dimension 1 with geometrically integral fibres, `H = p_* O_𝒳(𝒜)` locally free of rank `m+1` commuting with base change (lines 6862–6868) implying relative `m`-jet stability (line 6868), relative Wronskian divisor finite and flat over `T` (via `prop:2968` in proof lines 6886–6890), Riemann–Roch `h^0(𝒳_t, 𝒜_t) = ℓ` on genus-one fibres (lines 6892–6895).
 
-### 4.2 Detailed environment coverage (full vs partial, with missing geometric content)
+### 2.4 `rem:3134` (`rem-relative-jets-base-twist`, TeX lines 3134–3165, `core_end_line` 3164) and `R_2` twisting independence
+- This remark is also a `theorem_env` unit in schema-2 `paper-map.json` (`id: "rem:3134"`, `env: "rem"`, `label: "rem-relative-jets-base-twist"`, currently `unmapped` on `main`). Suggested status: **`in_progress`** (`worker: "JetNumerics"`). It is a Birkar-paper environment, so never `megatheorem`; full divisor-level statement not proved by our algebra, so only `in_progress`.
+- TeX content (`read` verified): `R_m(X/S, L ⊗ p^* N) = R_m(X/S, L)` at lines 3136–3140; projection formula `p_*(L ⊗ p^* N) ≃ p_* L ⊗ N` at lines 3141–3144; relative principal-parts isomorphism `P_{X/S}^m(L ⊗ p^* N) ≅ P_{X/S}^m(L) ⊗ p^* N` at lines 3145–3150; new jet morphism `j_{L/S}^m ⊗ id_{p^* N}` at lines 3151–3154; unchanged determinantal divisor explanation line 3155; hypotheses unchanged and `R_m(X/S, A)` well-defined for `A ∈ Pic(X/S)` independent of representing `L` at lines 3157–3163. Downstream uses of this twist independence occur at lines 3479–3488 and 4145–4149.
+- What we proved in pure algebra (`JetNumericsTwisting.lean`):
+  - `Papers.arxiv_2612_25799.JetNumerics.det_smul_fin` — Proves `det (u • A) = u^n * det A` for `Fin n` matrices over a commutative ring.
+  - `Papers.arxiv_2612_25799.JetNumerics.det_smul_three` — Proves 3×3 determinant scaling `det (u • A) = u^3 * det A` (rank-3 cubic twist factor).
+  - `Papers.arxiv_2612_25799.JetNumerics.det_smul_card_three` — General index version of 3×3 determinant scaling when `Fintype.card ι = 3`.
+  - `Papers.arxiv_2612_25799.JetNumerics.unit_pow_span_eq` — Proves `Ideal.span {u^k * d} = Ideal.span {d}` for unit `u` and any `k`.
+  - `Papers.arxiv_2612_25799.JetNumerics.units_pow_span_eq` — Units-type `u : Rˣ` version of principal ideal invariance under `u^k` scaling.
+  - `Papers.arxiv_2612_25799.JetNumerics.det_three_unit_span_eq` — Shows scaling a 3×3 matrix by a unit leaves its determinant principal ideal unchanged.
+  - `Papers.arxiv_2612_25799.JetNumerics.det_fin_unit_span_eq` — General `Fin n` determinant principal ideal invariance under unit matrix scaling.
+  - `Papers.arxiv_2612_25799.JetNumerics.twist_three_cancel` — Cube twist cancellation `(P + 3 • n) - (E + 3 • n) = P - E` in an additive commutative group.
+  - `Papers.arxiv_2612_25799.JetNumerics.twist_k_cancel` — General `k`-fold twist cancellation `(P + k • n) - (E + k • n) = P - E`.
+  - `Papers.arxiv_2612_25799.JetNumerics.twist_three_cancel_zsmul` — Integer-scalar `(3 : ℤ) • n` version of triple twist cancellation.
+  - `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass` — Defines additive model `Pdet - E` of `M_m = det P^m ⊗ (det p^* p_* L)^{-1}` (lines 2983–2989).
+  - `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_eq_add_neg` — Writes `MLineBundleClass` as `Pdet + (-E)` representing tensoring with inverse line bundle.
+  - `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_twist_three_invariant` — Shows `M_m` determinant difference class invariant under common triple twist `3 • n`.
+  - `Papers.arxiv_2612_25799.JetNumerics.R2_class_independent_of_twist` — States `R_2` determinant difference class after triple twist equals `P - E` independent of `n`.
+- How the algebra models the mechanism:
+  - Matrix determinant scaling `det (u • A) = u^n det A` (`Fin n`, `3 × 3` `Fin 3`, and any `Fintype.card ι = 3` index type) formalises the cubic twist scalar factor `u^3` at rank 3 (`r_{1,2} = 3`).
+  - Unit power `u^k` (`IsUnit u` or `u : Rˣ`) preserves principal ideals `Ideal.span {u^k * d} = Ideal.span {d}`; applying to determinants (`det_three_unit_span_eq`, `det_fin_unit_span_eq`) proves that multiplying a 3×3 matrix/section by a unit `u` leaves its determinant divisor ideal unchanged — the exact algebraic analogue of "multiplying a section/determinant by a nonzero constant/unit does not change its zero divisor", complementing wave-1 Wronskian row-scaling nonzero equivalence.
+  - In additive Pic class group `[AddCommGroup V]`, with `P` representing the `det P` line-bundle class (gaining `3 • n` under triple base twist), `E` representing the `det p_*` determinant class (also gaining `3 • n`), and `n` the base twist class, `MLineBundleClass_twist_three_invariant` and `R2_class_independent_of_twist` prove `MLineBundleClass (P + 3 • n) (E + 3 • n) = P - E` (i.e. `(P + 3 • n) - (E + 3 • n) = P - E` and `= P - E` independent of `n`) — directly proving the `R_2` determinant-difference class expression is independent of `n`. General `k` twist cancellation (`twist_k_cancel`) and `ℤ` scalar version (`twist_three_cancel_zsmul`) are also included.
+- Missing geometric parts of `rem:3134`: sheaf projection formula and relative principal-parts twist isomorphism, identification of twisted jet map as `j ⊗ id_{p^* N}`, tensoring determinant maps on locally free sheaves to get unchanged zero scheme `Z(s_m)` (`R_m(X/S, L⊗p^*N) = R_m(X/S, L)` as divisors), invariance of cohomology-and-base-change and fibrewise jet stability hypotheses under twist, and global schematic-closure/`Pic(X/S)` representative independence (lines 3479–3488, 4145–4149).
 
-#### `lem:6725` (`lem-wronskian`, lines 6725–6754; `core_end_line` 6753) — `in_progress` (partial algebraic core complete)
-- Prompt item: vanishing sequence bounds, multiplicity sum formula (line 6748–6752 / `eq-wronskian-multiplicity`), Wronskian degree formula `(m+1)(deg A + m(g-1))` (lines 6735–6736, 6850–6854), and characteristic-zero Wronskian nonvanishing / Vandermonde / row-scaling / Taylor algebra (lines 6794–6843).
-- What is proved (all in `JetNumericsWronskian.lean` unless noted):
-  - `i <= a i` from `StrictMono` on `N -> N` and `Fin (m+1) -> N` (`le_of_strictMono_nat`, `fin_val_le_of_strictMono`).
-  - Natural `tsub` multiplicity sum `sum (a i - i) = sum a_i - sum i` via `Finset.sum_tsub_distrib` (`wronskianMultiplicity_eq_sub`, `wronskianMultiplicityFin_eq_sub`, defs `wronskianMultiplicity`, `wronskianMultiplicityFin`) and untruncated integer sum versions (`sum_wronskianMultiplicity_int`, `sum_fin_wronskianMultiplicity_int`).
-  - Curve binomial values `r_one`, `two_mul_c_one`, `c_one_eq_div` (in `JetNumerics.lean`) and integer/rational degree identities `wronskian_degree_int`, `wronskian_degree_rat` plus `deg : V ->+ Q` hom versions `deg_Rlin_rat`, `deg_Rlin_curve_formula` using `Rlin` from `JetNumerics.lean`.
-  - Char-0 matrix nonvanishing and exact determinant formulas for `binomMat` and `descMat` under strictly increasing `a` (`descFact`, `descMat`, `binomMat`, `det_descMat`, `det_descMat_ne_zero_of_injective`, `det_descMat_ne_zero_of_strictMono`, `injective_cast_strictMono`, `binomMat_eq_rowScale_descMat`, `det_binomMat_eq_prod_inv_fact_mul_vandermonde`, `det_binomMat_eq_vandermonde_prod`, `det_binomMat_eq_prod_div_vandermonde`, `prod_inv_factorial_ne_zero`, `det_binomMat_ne_zero_of_strictMono`).
-  - General row scaling `scaleRows = diagonal d * M` (`scaleRows_apply`, `det_scaleRows`, `det_scaleRows_ne_zero_iff`, `det_invFact_scaleRows_ne_zero_iff`) giving `det (jetMat f z) != 0 <-> det (wronskianMat f z) != 0` (`wronskianMat`, `jetMat`, `jetMat_entry`, `det_jetMat_ne_zero_iff_det_wronskianMat`).
-  - Taylor / iterate-derivative bridge (`factorial_mul_taylor_coeff` holds over any field without CharZero; `taylor_coeff_eq_inv_factorial_mul_deriv` and `jetMat_entry_eq_taylor_coeff` under `[Field K] [CharZero K]`, identifying `jetMat` entries with `(f_j.taylor z).coeff i`).
-- What is NOT proved (so `lem:6725` is `in_progress`, NOT `proved`):
-  1. Existence of a polarised curve basis `s_0,...,s_m` of `H^0(X,A)` with vanishing sequence `a_0 < ... < a_m` and basis-independence of `a_i(x)` (filtration argument lines 6757–6762).
-  2. Formal completion/local parameter identifications `completed local ring O_{X,x} = k[[z]]` and principal-parts module `k[[z_1,z_2]]/(z_2-z_1)^{m+1}` (lines 6767–6793).
-  3. Power-series leading-term manipulation in `k((z))` with higher-order terms `b_j z^{a_j} + O(z)` and `z`-adic valuation order computation `ord_z(det)` (lines 6807–6831): our determinant theorem is the exact constant/leading binomial matrix factor, not the full Laurent series determinant identity.
-  4. Geometric generic invertibility of `j_A^{[m]}` (`m`-jet stability of `X, A`) and equality of `R_m(X,A)` with the Wronskian divisor (`mult_x R_m` via determinant line bundle / Fitting divisor theory from `prop:3336`).
+## 3. 外部文献依赖接口清单（未形式化，供后续按需引入 PaperLib megatheorem 或复用 TauCeti API）
 
-#### `cor:6858` (`cor-relative-wronskians`, lines 6858–6884; `core_end_line` 6883) — `in_progress`
-- Proved pure numerical conclusions: degree `(m+1)(ell + m(g-1))` (integer, rational, and `deg` hom forms), genus-one `m + 1 = ell` giving `m = ell - 1` (`genus_one_m_eq_pred`, `genus_one_m_eq_pred_int`) and degree `ell^2` (`wronskian_degree_genus_one_int`, `wronskian_degree_genus_one_rat`, `wronskian_rc_degree_genus_one_int`, `genus_one_degree_sq_nat`), and concrete `ell = 3` (`m = 2`, `r_{1,2}=3`, `c_{1,2}=3`, `R_2 = 3A + 3K`, `deg R_2 = 9 = 3^2`) via `r_one_two`, `c_one_two`, `coeff_pair_one_two`, `Rlin_one_two`, `wronskian_genus_one_ell_three_int`, `wronskian_genus_one_ell_three_rat`, `genus_one_ell_three_R2_degree`, `curve_R2_coeff_and_degree`.
-- Not proved: smooth projective relative family `p : X -> T` setup, local freeness/base-change hypothesis on `p_* O(A)`, fibre-wise `m`-jet stability (needs geometric `lem:6725`), flatness and finiteness of relative Wronskian divisor over `T`, Riemann–Roch `h^0 = ell` on genus-one fibres (given as `m + 1 = ell` parameter), fibrewise degree of flat divisor.
+### 3.0 严格政策边界（必须遵守）
 
-#### `exa:6471` (Del Pezzo surfaces, lines 6471–6536; `core_end_line` 6535; `label: null`) — `in_progress`
-- Proved: `r_{2,m} = binom(m+2,2)` (`delPezzo_r_two`, `r_two_eq`); solutions of `e+1 = r_{2,m}` as `(2,1), (5,2), (9,3)` **with explicit hypotheses `1 <= e` (iff), `e <= 9`, `1 <= m`** (`delPezzo_rank_eq_cases` needs `e <= 9`, `1 <= m`; `delPezzo_rank_eq_iff` has `1 <= e`, `e <= 9`, `1 <= m`; `delPezzo_rank_eq_pair_cases`).
-- **Why `e <= 9` was added explicitly:** with only `1 <= e, 1 <= m`, `(e,m) = (14,4)` satisfies `14+1 = 15 = binom(6,2) = r(2,4)` and is a counterexample to the three-solution claim. The paper implicitly uses the standard del Pezzo degree bound `K_S^2 <= 9` (with `e = K_S^2`). We never assumed `e <= 9` silently or as an axiom; it is a theorem parameter, and deriving `e <= 9` from geometry is unproved.
-- Proved numeric and linear coefficient facts: `r(2,1)=3, c(2,1)=1`, `r(2,2)=6, c(2,2)=4` (`h^0=6=r_{2,2}` at `e=5`), `r(2,3)=10=c(2,3)`, `q(2,3)=0`, `q(2,1)=2`, `q(2,2)=2`, and classes `3*(-v)+1*v = 2*(-v)` (`|-2K|` line 6496), `6*(-v)+4*v = 2*(-v)` (lines 6504, 6523), `10*(-v)+10*v = 0` and `q_{2,3}*(-v) = 0` (lines 6528–6530).
-- Not proved (geometric): Riemann–Roch `h^0(S,-K_S) = e+1`, double cover `S -> P^2` branched over quartic and `R_1` = ramification divisor, degree-5 blow-up at 4 points and absence of triple anticanonical singularity at general point (`S, -K_S` 2-jet stable), exceptional `(-1)`-curve support, sum of ten `(-1)`-curves `~ -2K_S`, `R_2` equal to reduced union of the ten curves, and `R_3(P^2, -K) = 0` as a divisor.
+1. 本节列出的全部是论文调用的**外部经典文献定理或几何构造接口**（projection formula、曲线上 Riemann–Roch、局部自由与上同调基变换、Grauert 定理、Serre 对偶、光滑点完备局部环结构定理等），它们**不是** Birkar 在本论文中证明的新定理。
+2. **本分支不引入任何 `megatheorem` 或自定义公理**（保持当前严格 CI 只放行 `propext, Classical.choice, Quot.sound` 不变，避免触发 `lake exe axioms` 账本切换流程）。
+3. Birkar 本论文中的结果 `prop:2968`（`prop-relative-jet-divisors`）、`lem:6725`（`lem-wronskian`）、`cor:6858`（`cor-relative-wronskians`）以及 `rem:3134`（`rem-relative-jets-base-twist`）都是**本论文自身环境**，**永远不可 megatheorem**。特别注意：尽管行 6723 把 `lem-wronskian` 的计算背景引到 `\cite[Proposition~3.1]{Deopurkar-Patel}`（TeX 原文 `\cite[Proposition~3.1]{Deopurkar-Patel}` 已在行 6723 核实），`lem:6725` 本身仍是 Birkar 本论文的引理环境，必须真实证明，不得作为外部文献 megatheorem。
+4. 后续若确实要为下述外部文献定理引入 PaperLib megatheorem，须由 **paper-owner 统一**按 AGENTS.md 流程办理：使用官方命令 `megatheorem name ...`（**不要**用 `@[megatheorem]` attribute，后者会报错）+ 经核对的精确文献出处与定理编号 + 切换 CI 公理账本到 `lake exe axioms --root Papers`（或 `--root Papers.arxiv_2612_25799`）+ 在 `formalization.yaml` `status.axioms` 登记 + 同步 `paper-map.json` `axiom_footprint` 并跑绿集成 CI。本报告不编造任何未核实的定理编号、Stacks tag 或许可证信息。
 
-#### `prop:4446` (`prop-projective-space-jets`, lines 4446–4467; `core_end_line` 4466) — `in_progress`
-- Proved numerical vanishing criterion (`q_{d,m}` part as instructed): `q_eq_zero_iff` (`q d m = 0 <-> m = d+1`), `q_pos_iff` (`0 < q d m <-> m <= d`), `c_lt_r_iff`, `r_eq_c_self_succ` (`r_{d,d+1} = c_{d,d+1}`), `q_eq_zero_self_succ` (`q_{d,d+1} = 0`), `q_pos_of_one_le_le`, `c_lt_r_of_one_le_le`, and bundled `projSpace_jet_vanishing_coeff`, `projSpace_jet_q_vanishing_iff`.
-- Not proved: surjectivity of `j_{aH}^m` for `a >= m`, jet stability iff `a = m`, and `j_{mH}^m` being an isomorphism on `P^d` giving `R_m(P^d, mH) = 0`.
+### 3.1 逐项外部依赖接口表（含上游服务的精确 TeX 行号 / 环境与已核实的 TauCeti / Mathlib API 线索）
 
-#### `prop:3336` (`prop-klt-relative-jet-divisors`, lines 3336–3401; `core_end_line` 3400) and linear definitions — `in_progress`
-- Proved abstract additive-group linear coefficient models `Rlin` (`r • A + c • K`), `Dlin` (`R_m + c • B` line 3358), `Dlin_sub_eq` and `D_sub_eq_zsmul` (`D_m - c_{d,m}(K+B) = r_{d,m} A` line 3379), and `anticanonical_zsmul`.
-- Not proved: relative Mumford divisor existence/canonicity, sheaf isomorphism `O(R_m) ~= O(r A + c K) ⊗ det^{-1}`, effective Cartier positive multiples, base change, `MCl` class-group equivalence. Also `display_block:3453` (`D_m` definition display in proof) only has abstract group model, so `in_progress`.
+说明：下列 TauCeti 模块路径（pin `v4.37.0`，commit `8da081f38942c3b2b4930ac863f772106d6ef9d8`）与列出的标识符名称均已通过 `gh api` 读取对应源文件核实存在（仅核实了名称与模块位置；具体参数签名在调用前仍需打开对应源文件确认）。未在列出的标识符仅为模块路径建议，不冒充具体定理名。
 
-#### Plane-cubic vanishing sequence `(0,1,n)` (scope item from `docs/NEXT.md` for Worker JetNumerics)
-- `planeCubicSeq n` (`![0, 1, n] : Fin 3 -> N`), entries `planeCubicSeq_zero/one/two`.
-- `planeCubicSeq_strictMono`: for `2 <= n`, `(0,1,n)` is strictly increasing on `Fin 3` (`0 < 1 < n`), matching `a_0 < a_1 < a_2` hypothesis of `lem-wronskian`.
-- `planeCubic_multiplicityFin`: `mult` sum `sum_{i=0}^2 (a_i - i)` for `(0,1,n)` equals `n - 2` (in `N`). Special values: `planeCubic_multiplicity_nonflex` at `n = 2` gives sequence `(0,1,2)` and multiplicity `0` (non-flex point of a smooth plane cubic has zero Wronskian multiplicity); `planeCubic_multiplicity_flex` at `n = 3` gives sequence `(0,1,3)` and multiplicity `1` (flex point has simple Wronskian zero).
-- Relation to `ell^2 = 9`: plane cubic has `d = 2`, genus `g = 1`, `A = O_C(1)` of degree `ell = 3` giving `h^0 = 3 = m + 1` (`m = 2`); `deg R_2 = ell^2 = 9` is proved numerically by our genus-one degree theorems. We do **not** prove geometrically that a smooth plane cubic has exactly 9 flexes or that the sum of local multiplicities equals `deg R_2` — those geometric facts remain unformalised.
+#### 接口 E1：线丛/局部自由层的投影公式（projection formula）与行列式乘法性、三重扭转因子 `N^{⊗3}`
+- **上游服务行号与环节**：
+  - `rem:3134`（`rem-relative-jets-base-twist`，行 3134–3165）：行 **3141** 原文 `Indeed, the projection formula gives`，行 3142–3144 `p_*(L ⊗ p^* N) ≃ p_* L ⊗ N`；行 3155 “tensoring both sides ... does not change its determinantal divisor”。
+  - `prop:2968`（`prop-relative-jet-divisors`，行 2968–3031）：`M_m = det P^m ⊗ (det p^* p_* L)^{-1}`（行 2985–2989）与结论 (3) 线丛公式中的 `(det p^* p_* L)^{-1}`（行 3024–3025）；以及把 `R_m` 写成只依赖 `A ∈ Pic(X/S)`（行 3157–3163）所依赖的 `det p_*` 扭转抵消。在 `R_2` 秩为 `3`（`r_{1,2} = 3`）时扭转行列式因子为 `N^{⊗3}`。
+  - 下游依赖点：行 3479–3488（`D_m` 闭包与扭不变性）、行 4145–4149（函子性 `Φ_U` 与扭转计算）。
+- **已核实 TauCeti 模块/标识符线索**：
+  - `TauCeti.CategoryTheory.Monoidal.ProjectionFormula`（已核实含 `projectionFormula_inv_naturality`，monoidal 范畴投影公式抽象接口）；
+  - `TauCeti.AlgebraicGeometry.LineBundle.TensorProduct`（线丛张量积，路径已核实）；
+  - `TauCeti.AlgebraicGeometry.LineBundle.Pullback`、`TauCeti.AlgebraicGeometry.LineBundle.BaseChange`、`TauCeti.AlgebraicGeometry.LineBundle.Functoriality`、`TauCeti.AlgebraicGeometry.LineBundle.Monoidal`（拉回/基变换/函子性/幺半性模块路径均已核实存在于 `TauCeti/AlgebraicGeometry/LineBundle/` 目录，具体定理名待查阅）。
+- **外部文献出处方向（供 paper-owner 核对后使用，具体编号/tag 待核实不预填）**：Stacks Project 关于投影公式（quasi-coherent sheaves 与 locally free / flat pullback 情形）与线丛行列式 (`det`) 在短正合列/张量积下乘法的章节；Hartshorne *Algebraic Geometry* 第 III 章 §6–§8 函子性与投影公式基础。
 
-## 5. Complete declaration list (all `def` and `theorem` full names, grouped by file)
+#### 接口 E2：光滑射影曲线上的 Riemann–Roch 定理与次数（以及 Del Pezzo 曲面上的 Riemann–Roch）
+- **上游服务行号与环节**：
+  - `cor:6858`（`cor-relative-wronskians`）：证明行 **6892–6895** 原文 `If the fibres have genus one and ℓ > 0, then Riemann–Roch gives h^0(𝒳_t, 𝒜_t) = ℓ`（这是最直接逐字引用 Riemann–Roch 的位置，推出 `h^0 = ℓ` 进而 `m + 1 = ℓ`、`m = ℓ - 1`、次数 `ℓ²`）。
+  - `lem:6725`（`lem-wronskian`）：行 6727–6731 条件 `h^0(X, A) = m + 1`、genus `g`（行 6727）、次数公式 `(m+1)(deg A + m(g-1))`（行 6735–6736）与证明末 `R_m ~ r_{1,m} A + c_{1,m} K_X`、`deg K_X = 2g - 2`（行 6845–6854，其中 `deg K_X = 2g - 2` 依赖曲线次数/典范除子次数与 Serre 对偶/Riemann–Roch）。
+  - `exa:6471`（Del Pezzo surfaces）：行 **6477** 原文 `then by Riemann-Roch h^0(S, -K_S) = e + 1`（光滑曲面上的表面 Riemann–Roch + `h^1 = h^2 = 0` 消失结论，属外部几何定理）。
+  - 平滑平面三次应用（`deg A = 3`、`g = 1`、`h^0 = 3`、`m = 2`）：行 6730（`h^0 = m+1`）与行 6882、6892–6896 的数值链。平面曲线次数-亏格公式 `g = (3-1)(3-2)/2 = 1` 亦属经典曲线几何外部结论。
+- **已核实 TauCeti 模块/标识符线索**：
+  - `TauCeti.AlgebraicGeometry.Cohomology.Genus`（已核实含 `AlgebraicGeometry.Scheme.genus`、`genus_def`、`eulerCharBelow_trivial_eq_one_sub_genus`、`eulerCharBelow_trivial_eq_one_sub_genus_of_surjective`）；
+  - `TauCeti.AlgebraicGeometry.LineBundle.SerreDuality`（已核实含 `finrank_cohomology_one_eq_finrank_cohomology_zero_tensor_dual`、`finrank_cohomology_zero_eq_genus_of_mk_eq_canonicalBundle`、`finrank_cohomology_one_eq_one_of_mk_eq_canonicalBundle`、`eulerDegree_canonicalBundle`）；
+  - `TauCeti.AlgebraicGeometry.LineBundle.Degree`（已核实含 `eulerDegree`、`eulerDegree_eq_finrank_mul`、`exists_ne_zero_of_finrank_lt_eulerDegree`）与 `TauCeti.AlgebraicGeometry.LineBundle.EulerCharacteristic`（已核实含 `eulerCharBelow`）；
+  - 搜索核实说明：按名称 `RiemannRoch` 在 TauCeti 中搜索只命中 `TauCeti.FieldTheory.FunctionField.RiemannRoch.*`（函数域 Riemann–Roch，已核实存在的模块族）以及常扩张版本；在 `TauCeti/AlgebraicGeometry` 下未以 `RiemannRoch` 命名直接命中几何线丛 RR 定理，几何侧目前以 `eulerCharBelow` / `eulerDegree` / `genus` / Serre 对偶接口组合表达，复用前建议直接阅读上述 `Degree.lean`、`Genus.lean`、`SerreDuality.lean` 核实是否已拼出 `χ(L) = deg L + 1 - g`。
+- **外部文献出处方向**：Hartshorne *Algebraic Geometry* IV §1（曲线 Riemann–Roch 定理，具体定理号待 paper-owner 核对后登记）与 II §8（微分/典范除子次数）；Del Pezzo 曲面的 Riemann–Roch（Hartshorne V §1 曲面 Riemann–Roch，具体定理号待核实）。
 
-Module names follow file names; declarations are all inside namespace `Papers.arxiv_2612_25799.JetNumerics`.
+#### 接口 E3：`p_* L` 局部自由（Grauert 定理）、上同调与任意/平坦基变换交换
+- **上游服务行号与环节**：
+  - `prop:2968` 行 **2972**：`p_* L is locally free of rank r_{d,m} and its formation commutes with arbitrary base change`（命题输入假设本身由几何局部自由/基变换理论服务；同时命题证明内部也用到局部自由行列式与基变换相容，见行 3003–3015 基变换结论证明所引用的 `prop-relative-jet-divisors` 几何机制）。
+  - `cor:6858` 行 **6866–6868**：`H := p_* O_𝒳(𝒜)` locally free of rank `m+1` 且 formation commutes with arbitrary base change，推出 `p` 是 `m`-jet stable family；证明行 **6886–6890** 应用 `prop-relative-jet-divisors` 得到相对有效 Cartier 除子并证明 flat 与 finite。
+  - 其他上游相对 jet 环境同类基变换/上同调假设行（Python 全文检索核实）：行 2144、2160、2378、2779、2795、3342（`prop:3336` 相关）、3409、3614 等。
+- **已核实 TauCeti 模块/标识符线索**：
+  - `TauCeti.AlgebraicGeometry.Cohomology.FlatBaseChange`（已核实含 `bijective_cohomologyBaseChange_zero`（带 `Module.Flat` 等假设的 0 阶上同调基变换双射定理）、`cohomologyBaseChange`、`globalSectionsBaseChangeLinearEquiv`、`globalSectionsBaseChangeLinearEquiv_tmul`）；
+  - `TauCeti.AlgebraicGeometry.Cohomology.Grauert`（已核实含 `projective_cohomology_of_isLocallyConstant_finrank_cohomology_fiber`、`rankAtStalk_cohomology_eq_finrank_cohomology_fiber`、`projective_cohomology_zero_of_isLocallyConstant_finrank_cohomology_one_fiber`、`bijective_cohomologyBaseChange_zero_of_isLocallyConstant` —— Grauert 局部自由/上同调局部常数推出局部自由与基变换）；
+  - `TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange`（已核实含 `bijective_cohomologyBaseChange_zero_of_subsingleton_cohomology_one`、`finrank_cohomology_zero_pullback_eq_finrank_fiber`、`isLocallyConstant_finrank_cohomology_zero_fiber`）；
+  - 其他路径已核实存在、标识符待查阅的候选模块：`TauCeti.AlgebraicGeometry.Cohomology.Semicontinuity`、`TauCeti.AlgebraicGeometry.Cohomology.BaseChange`、`TauCeti.AlgebraicGeometry.VectorBundle.Pushforward`（搜索结果与目录列表核实路径存在）。
+- **外部文献出处方向**：Hartshorne *Algebraic Geometry* III Theorem 12.11 / Corollary 12.9（cohomology and base change / locally free pushforward 方向，具体编号须 paper-owner 核对书版后登记）；Stacks Project cohomology and base change（perfect / flat cohomology base change）与 Grauert 定理相关条目。
 
-### `Papers/arxiv_2612_25799/JetNumerics.lean` (module `Papers.arxiv_2612_25799.JetNumerics`, 47 declarations)
+#### 接口 E4：光滑曲线上严格递增消去序（vanishing sequence）基的构造与基无关性
+- **上游服务行号与环节**：`lem:6725` 陈述行 6738–6747（`a_0(x) < ... < a_m(x)`、`a_i(x) = ord_x(s_i)`、消去序独立于基的选择）与证明行 **6757–6762**（滤链 `H^0(X,A) ⊇ H^0(X,A-x) ⊇ H^0(X,A-2x) ⊇ ...`  successive quotients dimension ≤ 1）。支撑该滤链商维数 ≤ 1 的外部曲线事实（单点理想层/剩余域正合列给出每步维数下降 ≤ 1）属外部曲线层上同调几何。背景文献引用为行 6723 的 Deopurkar–Patel Proposition 3.1（但再次强调 `lem:6725` 本体不可 megatheorem）。
+- **已核实 TauCeti 候选模块路径**（目录列表核实存在，具体定理标识符待查阅）：`TauCeti.AlgebraicGeometry.OrderOfVanishing`（目录 `TauCeti/AlgebraicGeometry/OrderOfVanishing` 已核实存在）、`TauCeti.AlgebraicGeometry.Curves.Nonspecial`、`TauCeti.AlgebraicGeometry.Curves.HighDegree`（模块路径已核实存在）。
 
-| Kind | Full name | One-sentence description |
+#### 接口 E5：光滑点完备局部环结构定理（`O_{X,x}^∧ ≅ k[[z]]`）与主部商环形式 Taylor 识别
+- **上游服务行号与环节**：`lem:6725` 证明行 **6767–6768**（`The completed local ring O_{X,x} is identified with k[[z]]`）与行 **6775–6788**（`X × X` 在 `(x,x)` 的完备局部环识别为 `k[[z_1,z_2]]`、对角理想由 `u = z_2 - z_1` 生成、主部模商环 `k[[z_1,z_2]]/(z_2-z_1)^{m+1} ≅ k[[z_1]][u]/(u^{m+1})` 以及 Taylor 展开模 `u^{m+1}` 的同余式，行 6789–6796）。外部依据是正则局部环完备化与 Cohen 结构定理（光滑点完备局部环为形式幂级数环）及形式幂级数代数恒等式。
+- **已核实 Mathlib 模块路径**（pin `v4.37.0` commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a` 目录核实）：`Mathlib.RingTheory.PowerSeries.Basic`（`Mathlib/RingTheory/PowerSeries/Basic.lean` 已核实存在）、`Mathlib.RingTheory.AdicCompletion.Basic`、`Mathlib.RingTheory.AdicCompletion.LocalRing`、`Mathlib.RingTheory.AdicCompletion.Completeness`（目录 `Mathlib/RingTheory/AdicCompletion/` 已核实含 `Basic.lean`、`LocalRing.lean`、`Completeness.lean` 等）。我们本批证明的 Taylor 系数/导数桥（`factorial_mul_taylor_coeff` 等）只用多项式 `Polynomial.taylor` 接口，不依赖这些外部定理。
+- **外部文献出处方向**：Matsumura *Commutative Ring Theory* 正则局部环完备化与 Cohen 结构定理章节（具体定理号待 paper-owner 核对后登记）；Hartshorne *Algebraic Geometry* I §5 / II 节光滑点局部环与完备化相关讨论（具体编号待核实）。
+
+#### 接口 E6：局部自由层张量线丛后行列式乘法 `det(V ⊗ L) ≅ det(V) ⊗ L^{⊗ rank V}`（用于 `P^m` 扭转与 `det j` 张量 `id`）
+- **上游服务行号与环节**：`rem:3134` 行 **3145–3155**（`P_{X/S}^m(L ⊗ p^* N) ≅ P_{X/S}^m(L) ⊗ p^* N`、新射为 `j ⊗ id_{p^* N}`、张量同一线丛不改变行列式除子）；`prop:2968` 行 **2985–2993**（`M_m` 与 `s_m = det j` 的行列式线丛定义）。
+- **已有纯代数桥与后续接口**：我们本批与 wave 1 已用矩阵行列式缩放（`Matrix.det_smul`）、单位理想不变性以及行缩放非零等价给出了矩阵层面的精确代数内核；向量丛/局部自由层版本 `det(V ⊗ L)` 的行列式张量公式仍属外部几何/层行列式接口（相对主部层 `P^m_{X/S}(L)` 的局部自由秩 `r_{d,m}` 与行列式构造亦依赖层行列式理论）。可优先查阅 Mathlib `LinearMap.det` / `LinearMap.det_conj` / exterior power 行列式 API（本仓库已合并模块 `Papers/arxiv_2612_25799/CokernelAlgebraFitting.lean` 中已在 `Module.Free`/`Module.Finite` 假设下使用 `LinearMap.det` 与 `LinearMap.fittingIdeal_coker_zero_eq_span_det`，编译已通过）以及 TauCeti `TauCeti.AlgebraicGeometry.LineBundle.BaseChange`、`TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage`（目录 `HigherDirectImage` 已在 `Cohomology` 列表核实存在）。
+
+## 4. 当前 `paper-map.json` 状态对照与 wave-2 建议（不直接修改 `paper-map.json`）
+
+### 4.1 Wave-1 已在我们合并后由 `paper-owner` 同步到 `main` 的实际状态（动态读取当前 `paper-map.json`）
+
+| Unit `id` | `unit_type` / `content_kind` | 当前 `status` | `worker` | 当前 `lean_declarations` 数量 | `reviewer` |
+|---|---|---|---|---:|---|
+| `display_block:363` | `display_block` / `definition` | `formalized` | `JetNumerics` | 2 | `None` |
+| `display_block:2632` | `display_block` / `definition` | `formalized` | `JetNumerics` | 2 | `None` |
+| `display_block:4733` | `display_block` / `equation` | `proved` | `JetNumerics` | 2 | `paper-owner-faithfulness-review` |
+| `display_block:6436` | `display_block` / `equation` | `proved` | `JetNumerics` | 4 | `paper-owner-faithfulness-review` |
+| `display_block:6816` | `display_block` / `equation` | `proved` | `JetNumerics` | 3 | `paper-owner-faithfulness-review` |
+| `prop:4446` | `theorem_env` / `theorem` | `in_progress` | `JetNumerics` | 9 | `None` |
+| `exa:6471` | `theorem_env` / `theorem` | `in_progress` | `JetNumerics` | 21 | `None` |
+| `lem:6725` | `theorem_env` / `theorem` | `in_progress` | `JetNumerics` | 51 | `None` |
+| `cor:6858` | `theorem_env` / `theorem` | `in_progress` | `JetNumerics` | 18 | `None` |
+| `prop:3336` | `theorem_env` / `theorem` | `in_progress` | `JetNumerics` | 4 | `None` |
+| `prose_block:4903` | `prose_block` / `prose_unreviewed` | `in_progress` | `JetNumerics` | 1 | `None` |
+| `prose_block:2637` | `prose_block` / `prose_unreviewed` | `in_progress` | `JetNumerics` | 2 | `None` |
+
+当前 `paper-map.json` `stats` 中 headline 指标：`theorems_proved = 0/61`，`theorems_in_progress = 8`，`definitions_formalized = 2/134`，`equations_proved = 3/403`，`prose_connective_reviewed = 0`。
+
+### 4.2 Wave-2 纯代数建议（仅供 `paper-owner` 在集成时同步；本分支不改 `paper-map.json`）
+
+1. `prop:2968`：从 `unmapped` 改为 `status: "in_progress"`，`worker: "JetNumerics"`，`lean_declarations` 设为下面的 JSON 列表（纯系数模型部分；整体几何未证）。
+   ```json
+   [
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle",
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_eq_add_neg",
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_eq_Rlin_sub",
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_one_two",
+     "Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass",
+     "Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_eq_add_neg",
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat",
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat_factor_c",
+     "Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat_factor_r"
+   ]
+   ```
+2. `rem:3134`（`rem-relative-jets-base-twist`）：从 `unmapped` 改为 `status: "in_progress"`，`worker: "JetNumerics"`，`lean_declarations` 设为下面的 JSON 列表（纯矩阵/理想/类群扭转代数部分；整体几何未证）。
+   ```json
+   [
+     "Papers.arxiv_2612_25799.JetNumerics.det_smul_fin",
+     "Papers.arxiv_2612_25799.JetNumerics.det_smul_three",
+     "Papers.arxiv_2612_25799.JetNumerics.det_smul_card_three",
+     "Papers.arxiv_2612_25799.JetNumerics.unit_pow_span_eq",
+     "Papers.arxiv_2612_25799.JetNumerics.units_pow_span_eq",
+     "Papers.arxiv_2612_25799.JetNumerics.det_three_unit_span_eq",
+     "Papers.arxiv_2612_25799.JetNumerics.det_fin_unit_span_eq",
+     "Papers.arxiv_2612_25799.JetNumerics.twist_three_cancel",
+     "Papers.arxiv_2612_25799.JetNumerics.twist_k_cancel",
+     "Papers.arxiv_2612_25799.JetNumerics.twist_three_cancel_zsmul",
+     "Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass",
+     "Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_eq_add_neg",
+     "Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_twist_three_invariant",
+     "Papers.arxiv_2612_25799.JetNumerics.R2_class_independent_of_twist"
+   ]
+   ```
+3. `lem:6725`：保持 `status: "in_progress"` **不变**，仅在现有 `lean_declarations` 基础上**追加（取并集）**下面 9 个新全名（不删除已有声明）：
+   ```json
+   [
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_zero",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_one",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_two",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_range_sum",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubic_wronskianMultiplicity_nat",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubic_vanishing_sequence_mem",
+     "Papers.arxiv_2612_25799.JetNumerics.klt_mult_t_bound",
+     "Papers.arxiv_2612_25799.JetNumerics.planeCubic_klt_t_bound"
+   ]
+   ```
+4. `cor:6858`、`exa:6471`、`prop:4446`、`prop:3336`：保持现有 `in_progress` 状态与现有 `lean_declarations` 不变（wave 2 对 `prop:2968` 与扭转的补充已在对应新项列出，若希望交叉引用也可追加，但非必需）。
+
+### 4.3 建议方案的原地内存策略与指标模拟验证（纯 Python，零仓库文件写入）
+
+- 运行了当前 `scripts/source_partition.py` 的 `validate_units_policy` 与 `compute_stats`（对本地 TeX 源），把上述 1–3 建议应用到内存中的 `units` 副本，全部断言通过。
+- 模拟指标前后对比：
+  - `theorems_proved`: 0 -> 0（不变，0 个 `theorem_env` 被虚报为 proved）
+  - `theorems_in_progress`: 8 -> 10（增加 `prop:2968` 与 `rem:3134` 两个 `in_progress`；`lem:6725` 只是追加 `lean_declarations` 不改变计数）
+  - `definitions_formalized`: 2 -> 2（不变）
+  - `equations_proved`: 3 -> 3（不变）
+  - `prose_connective_reviewed`: 0 -> 0（不变）
+- 因此 `scripts/verify_repo.py` 强制的四个 headline 指标文本行/YAML 块（`theorems_proved`、`definitions_formalized`、`equations_proved`、`prose_connective_reviewed`）数值均不变（`theorems_in_progress` 只出现在 `paper-map.json` `stats` 内，不在那四行 headline 文本中，不过 paper-owner 集成时仍应核对其余字段如 `definitions_in_progress`/`theorems_unmapped` 是否由 `compute_stats` 自动重算写入 `paper-map.json` `stats` 并保持 `paper-map.json` `stats` 与 `compute_stats` 完全一致）。
+
+## 5. Wave-2 全部 30 个新 `def` / `theorem` 完整全名清单
+
+全部位于新文件 `Papers/arxiv_2612_25799/JetNumericsTwisting.lean`（模块 `Papers.arxiv_2612_25799.JetNumericsTwisting`），声明命名空间为 `Papers.arxiv_2612_25799.JetNumerics`：
+
+| 类别 | 完整全名 | 一句话说明 |
 |---|---|---|
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.r` | Defines the jet rank coefficient `r_{d,m} = binom(d+m, d)`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.c` | Defines the jet correction coefficient `c_{d,m} = binom(d+m, d+1)`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.q` | Defines the anticanonical coefficient `q_{d,m} = r_{d,m} - c_{d,m}` as an integer. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_pos` | Proves `0 < r d m` for all natural `d, m`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_eq_choose_right` | Symmetry form `r d m = (d+m).choose m`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_eq_choose_pred` | For `1 <= m`, `c d m = (d+m).choose (m-1)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_add_c_eq_c_succ` | Pascal recursion `r d m + c d m = c d (m+1)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.pascal_choose` | Raw binomial Pascal identity `choose(d+m,d) + choose(d+m,d+1) = choose(d+m+1,d+1)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_succ_eq_choose_right` | Symmetric form `c d (m+1) = (d+m+1).choose m`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.mul_r_eq` | Proves `m * r d m = (d+1) * c d m` in natural numbers for all `d, m` (line 4904). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_d_zero` | Base case `r d 0 = 1` (line 2637). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_d_zero` | Base case `c d 0 = 0` (line 2637). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_d_zero` | Base value `q d 0 = 1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.sum_range_choose_eq_choose` | Hockey-stick sum `sum_{i<m} choose(d+i, d) = choose(d+m, d+1)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.sum_range_choose_eq_c` | Hockey-stick sum stated as `sum_{i<m} choose(d+i, d) = c d m` (line 4734). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.sum_Icc_one_sub_choose_eq_c` | One-based hockey-stick sum `sum_{i=1}^m choose(d+(i-1), d) = c_{d,m}`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.sum_Icc_one_paper_form` | Literal paper line 4734 sum `sum_{i=1}^m choose(d+i-1, d) = c_{d,m}` over `Finset.Icc 1 m`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_one` | Curve specialisation `r 1 m = m + 1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_two_eq` | Surface specialisation `r 2 m = (m+2).choose 2` (line 6483). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_one_eq_choose_two` | Curve coefficient form `c 1 m = (m+1).choose 2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.two_mul_c_one` | Division-free quadratic formula `2 * c 1 m = m * (m+1)` (line 6853). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_one_eq_div` | Natural division formula `c 1 m = m * (m+1) / 2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_one_one` | Small value `r 1 1 = 2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_one_one` | Small value `c 1 1 = 1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_one_two` | Small value `r 1 2 = 3` (degree-3 rank on curves at order 2). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_one_two` | Small value `c 1 2 = 3`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_cast_rat` | Cast lemma `(q d m : Q) = (r d m : Q) - (c d m : Q)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.mul_q_eq` | Integer identity `(d+1) * q d m = (d+1-m) * r d m` without division. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_eq_formula_rat` | Closed form `r - c = ((d+1-m)/(d+1)) * binom(d+m,d)` in `Q` (line 6441). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_cast_eq_formula_rat` | Closed form `(q d m : Q) = ((d+1-m)/(d+1)) * (r d m : Q)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_display_bundle_rat` | Bundles both equalities of the `q_{d,m}` display (lines 6437-6441) over `Q`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_eq_c_self_succ` | Special symmetry `r d (d+1) = c d (d+1)` (lines 6444, 6450). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_eq_zero_self_succ` | Vanishing `q d (d+1) = 0` (line 6444). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_eq_zero_iff` | Exact vanishing criterion `q d m = 0 <-> m = d + 1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_pos_iff` | Exact positivity criterion `0 < q d m <-> m <= d`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_lt_r_iff` | Exact strict inequality `c d m < r d m <-> m <= d`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_pos_of_le` | Corollary: `m <= d` implies `0 < q d m`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_lt_r_of_le` | Corollary: `m <= d` implies `c d m < r d m`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_pos_of_one_le_le` | Requested form: `1 <= m` and `m <= d` imply `0 < q d m` (line 6444). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_lt_r_of_one_le_le` | Requested form: `1 <= m` and `m <= d` imply `c d m < r d m`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.Rlin` | Coefficient linear combination `R_m = r_{d,m} * A + c_{d,m} * K` via `nsmul` in an `AddCommGroup`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.Dlin` | Coefficient linear combination `D_m = R_m + c_{d,m} * B` via `nsmul` (line 3358). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.Dlin_sub_eq` | Natural-scalar linear identity `D_m - c_{d,m}(K+B) = r_{d,m} A` (line 3379). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.D_sub_eq_zsmul` | Integer-scalar linear identity `D - c_{d,m}(K+B) = r_{d,m} A` given `R = r A + c K`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.anticanonical_zsmul` | Anticanonical linear combination `r*(-v) + c*v = q_{d,m}*(-v)` over `Z`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.Rlin_one_two` | Curve `m = 2` coefficient combination `Rlin 1 2 A K = 3 * A + 3 * K`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.coeff_pair_one_two` | Coefficient pair `(r 1 2, c 1 2) = (3, 3)`. |
+| `def` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle` | Defines additive Pic class model `r_{d,m} • L + c_{d,m} • K - M` with `- M` for the negative exponent `(det p^* p_* L)^{-1}` (lines 2988, 3025). |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_eq_add_neg` | Shows `- M` equals additive inverse `+ (-M)` for the inverse line bundle factor. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_eq_Rlin_sub` | Connects `RclassLineBundle` to `Rlin` minus the `det` line bundle class `M`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundle_one_two` | Curve `d=1, m=2` instance: `RclassLineBundle 1 2 L K M = 3 • L + 3 • K - M`. |
+| `def` | `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass` | Defines additive model `Pdet - E` of `M_m = det P^m ⊗ (det p^* p_* L)^{-1}` (lines 2983–2989). |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_eq_add_neg` | Writes `MLineBundleClass` as `Pdet + (-E)` representing tensoring with inverse line bundle. |
+| `def` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat` | Rational `Module ℚ` scalar version of the `prop:2968` line-bundle class model. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat_factor_c` | Factors out `c_{d,m}` over `Module ℚ` with explicit denominator nonzero hypothesis `c_{d,m} ≠ 0`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.RclassLineBundleRat_factor_r` | Factors out `r_{d,m}` over `Module ℚ` unconditionally using `r_{d,m} > 0`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_smul_fin` | Proves `det (u • A) = u^n * det A` for `Fin n` matrices over a commutative ring. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_smul_three` | Proves 3×3 determinant scaling `det (u • A) = u^3 * det A` (rank-3 cubic twist factor). |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_smul_card_three` | General index version of 3×3 determinant scaling when `Fintype.card ι = 3`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.unit_pow_span_eq` | Proves `Ideal.span {u^k * d} = Ideal.span {d}` for unit `u` and any `k`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.units_pow_span_eq` | Units-type `u : Rˣ` version of principal ideal invariance under `u^k` scaling. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_three_unit_span_eq` | Shows scaling a 3×3 matrix by a unit leaves its determinant principal ideal unchanged. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_fin_unit_span_eq` | General `Fin n` determinant principal ideal invariance under unit matrix scaling. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.twist_three_cancel` | Cube twist cancellation `(P + 3 • n) - (E + 3 • n) = P - E` in an additive commutative group. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.twist_k_cancel` | General `k`-fold twist cancellation `(P + k • n) - (E + k • n) = P - E`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.twist_three_cancel_zsmul` | Integer-scalar `(3 : ℤ) • n` version of triple twist cancellation. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.MLineBundleClass_twist_three_invariant` | Shows `M_m` determinant difference class invariant under common triple twist `3 • n`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.R2_class_independent_of_twist` | States `R_2` determinant difference class after triple twist equals `P - E` independent of `n`. |
+| `def` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq` | Defines natural-index parameter sequence `a i` for `(0, 1, n)`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_zero` | Value `planeCubicNatSeq n 0 = 0`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_one` | Value `planeCubicNatSeq n 1 = 1`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_two` | Value `planeCubicNatSeq n 2 = n`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicNatSeq_range_sum` | Computes `∑_{i ∈ range 3} (a i - i) = n - 2` for `(0,1,n)`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubic_wronskianMultiplicity_nat` | Instance of general `wronskianMultiplicity` at `m = 2` for `(0,1,n)` equal to `n - 2`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubic_vanishing_sequence_mem` | Bundles `StrictMono`, `range 3` sum, `m=2` multiplicity, and `n-2 ∈ {0,1}` for `n ∈ {2,3}`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.klt_mult_t_bound` | Proves `0 ≤ t * mult < 1` for `0 < t < 1` and multiplicity `mult ∈ {0,1}`. |
+| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubic_klt_t_bound` | Specializes small `t < 1` klt numeric bound to `n ∈ {2,3}` and multiplicity `n - 2`. |
 
-### `Papers/arxiv_2612_25799/JetNumericsWronskian.lean` (module `Papers.arxiv_2612_25799.JetNumericsWronskian`, 46 declarations)
+## 6. Wave-1 已并入 `main` 的 126 个声明完整清单（已在 `main` 上，供完整性核对）
 
-| Kind | Full name | One-sentence description |
-|---|---|---|
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.le_of_strictMono_nat` | Strictly increasing `a : N -> N` satisfies `i <= a i` (`StrictMono.le_apply`). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.fin_val_le_of_strictMono` | Strictly increasing `a : Fin (m+1) -> N` satisfies `(i : N) <= a i`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicity` | Defines Wronskian multiplicity `sum_{i=0}^m (a i - i)` over `range (m+1)` in `N`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicity_eq_sub` | Natural `tsub` sum identity `sum (a i - i) = sum a_i - sum i` using `i <= a i`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.sum_wronskianMultiplicity_int` | Untruncated integer sum identity `sum (a i - i) = sum a_i - sum i` over `range (m+1)`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicityFin` | Defines Wronskian multiplicity for sequences indexed by `Fin (m+1)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicityFin_eq_sub` | Natural `tsub` sum formula for `Fin (m+1)`-indexed strictly monotone sequences. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.sum_fin_wronskianMultiplicity_int` | Integer sum difference formula for `Fin (m+1)`-indexed sequences. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_int` | Integer identity `(m+1)(l + m(g-1)) = r_{1,m} l + c_{1,m}(2g-2)` (lines 6735-6736). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_rat` | Rational version of `(m+1)(l + m(g-1)) = r_{1,m} l + c_{1,m}(2g-2)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_rat` | For `deg : V ->+ Q`, `deg (Rlin d m A K) = r_{d,m} deg A + c_{d,m} deg K`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_curve_formula` | Curve degree formula `deg (Rlin 1 m A K) = (m+1)(l + m(g-1))` from `deg A = l`, `deg K = 2g-2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred` | Genus-one parameter relation: `m + 1 = l` implies `m = l - 1` in `N` (line 6896). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred_int` | Integer version `(m : Z) = l - 1` from `(m : Z) + 1 = l`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_int` | Genus-one degree `(m+1)(l + m(1-1)) = l^2` over `Z` from `m+1 = l`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_rat` | Genus-one degree `(m+1)(l + m(1-1)) = l^2` over `Q` from `m+1 = l`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_rc_degree_genus_one_int` | Genus-one `r_{1,m} l + c_{1,m}(2*1-2) = l^2` over `Z`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_m` | From `m + 1 = 3` deduces `m = 2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_int` | Explicit `ell = 3` case: `r_{1,2}*3 + c_{1,2}*(2*1-2) = 3^2` in `Z` (equals 9). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_rat` | Explicit `ell = 3` case in `Q`: Wronskian degree expression equals `3^2 = 9`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.descFact` | Defines descending factorial polynomial value `descFact x i = prod_{k<i} (x - k)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.descPochhammer_eval_eq_descFact` | Connects `descFact` with Mathlib `descPochhammer K i` evaluation. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.descMat` | Defines unscaled falling-factorial matrix `(descFact (v j) i)_{i,j}`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.binomMat` | Defines binomial Wronskian matrix `(binom(a j, i))_{i,j}` over a field. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_descMat` | Proves `det (descMat v) = det (Matrix.vandermonde v)` via monic polynomial matrix theorem. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_descMat_ne_zero_of_injective` | Nonzero determinant of `descMat v` whenever `v` is injective. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.injective_cast_strictMono` | Strictly increasing natural `a` maps to injective `v j = (a j : K)` in a CharZero field. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_descMat_ne_zero_of_strictMono` | CharZero nonvanishing of `det (descMat ((a j : K)))` for strictly increasing `a`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.binomMat_eq_rowScale_descMat` | Entrywise row scaling `binom(a_j, i) = (i!)^{-1} * descFact (a_j) i`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_inv_fact_mul_vandermonde` | Determinant factorisation `det binomMat = (prod (i!)^{-1}) * det Vandermonde`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_vandermonde_prod` | Explicit product form over pairs `i < j` (`j in Finset.Ioi i`) matching lines 6817-6820. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_div_vandermonde` | Exact quotient Vandermonde formula `det binomMat = (prod_{i<j}(a_j-a_i)) / (prod i!)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.prod_inv_factorial_ne_zero` | The row-scaling product `prod_{i<n} ((i! : K)^{-1})` is nonzero in a CharZero field. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_ne_zero_of_strictMono` | CharZero nonvanishing of `det (binomMat a)` for strictly increasing `a` (lines 6833-6834). |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.scaleRows` | Defines row scaling matrix product `Matrix.diagonal d * M`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.scaleRows_apply` | Entrywise formula `scaleRows d M i j = d i * M i j`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_scaleRows` | Determinant scaling formula `det (scaleRows d M) = (prod d) * det M`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_scaleRows_ne_zero_iff` | Row scaling by nonzero factors preserves `det != 0` (iff). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_invFact_scaleRows_ne_zero_iff` | Factorial row scaling by `(i!)^{-1}` preserves determinant nonvanishing (iff). |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.wronskianMat` | Defines classical Wronskian matrix `((derivative^[i]) (f j)).eval z`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.jetMat` | Defines normalised jet evaluation matrix with row factors `(i!)^{-1}`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.jetMat_entry` | Entrywise formula for `jetMat f z i j` as `(i!)^{-1}` times iterated derivative at `z`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.factorial_mul_taylor_coeff` | Proves `i! * (f.taylor z).coeff i = ((derivative^[i]) f).eval z` (line 6794). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.taylor_coeff_eq_inv_factorial_mul_deriv` | Proves `(f.taylor z).coeff i = (i!)^{-1} * (d^i f)(z)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.jetMat_entry_eq_taylor_coeff` | Identifies each `jetMat` entry with the Taylor coefficient `(f_j.taylor z).coeff i`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.det_jetMat_ne_zero_iff_det_wronskianMat` | Jet evaluation determinant nonzero iff classical Wronskian determinant nonzero (lines 6837-6843). |
+### `Papers/arxiv_2612_25799/JetNumerics.lean`（模块 `Papers.arxiv_2612_25799.JetNumerics`，47 个声明）
 
-### `Papers/arxiv_2612_25799/JetNumericsExamples.lean` (module `Papers.arxiv_2612_25799.JetNumericsExamples`, 33 declarations)
+- `def` `Papers.arxiv_2612_25799.JetNumerics.r` — Defines the jet rank coefficient `r_{d,m} = binom(d+m, d)`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.c` — Defines the jet correction coefficient `c_{d,m} = binom(d+m, d+1)`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.q` — Defines the anticanonical coefficient `q_{d,m} = r_{d,m} - c_{d,m}` as an integer.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_pos` — Proves `0 < r d m` for all natural `d, m`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_eq_choose_right` — Symmetry form `r d m = (d+m).choose m`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_eq_choose_pred` — For `1 <= m`, `c d m = (d+m).choose (m-1)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_add_c_eq_c_succ` — Pascal recursion `r d m + c d m = c d (m+1)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.pascal_choose` — Raw binomial Pascal identity `choose(d+m,d) + choose(d+m,d+1) = choose(d+m+1,d+1)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_succ_eq_choose_right` — Symmetric form `c d (m+1) = (d+m+1).choose m`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.mul_r_eq` — Proves `m * r d m = (d+1) * c d m` in natural numbers for all `d, m` (line 4904).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_d_zero` — Base case `r d 0 = 1` (line 2637).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_d_zero` — Base case `c d 0 = 0` (line 2637).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_d_zero` — Base value `q d 0 = 1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.sum_range_choose_eq_choose` — Hockey-stick sum `sum_{i<m} choose(d+i, d) = choose(d+m, d+1)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.sum_range_choose_eq_c` — Hockey-stick sum stated as `sum_{i<m} choose(d+i, d) = c d m` (line 4734).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.sum_Icc_one_sub_choose_eq_c` — One-based hockey-stick sum `sum_{i=1}^m choose(d+(i-1), d) = c_{d,m}`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.sum_Icc_one_paper_form` — Literal paper line 4734 sum `sum_{i=1}^m choose(d+i-1, d) = c_{d,m}` over `Finset.Icc 1 m`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_one` — Curve specialisation `r 1 m = m + 1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_two_eq` — Surface specialisation `r 2 m = (m+2).choose 2` (line 6483).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_one_eq_choose_two` — Curve coefficient form `c 1 m = (m+1).choose 2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.two_mul_c_one` — Division-free quadratic formula `2 * c 1 m = m * (m+1)` (line 6853).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_one_eq_div` — Natural division formula `c 1 m = m * (m+1) / 2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_one_one` — Small value `r 1 1 = 2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_one_one` — Small value `c 1 1 = 1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_one_two` — Small value `r 1 2 = 3` (degree-3 rank on curves at order 2).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_one_two` — Small value `c 1 2 = 3`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_cast_rat` — Cast lemma `(q d m : Q) = (r d m : Q) - (c d m : Q)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.mul_q_eq` — Integer identity `(d+1) * q d m = (d+1-m) * r d m` without division.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_eq_formula_rat` — Closed form `r - c = ((d+1-m)/(d+1)) * binom(d+m,d)` in `Q` (line 6441).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_cast_eq_formula_rat` — Closed form `(q d m : Q) = ((d+1-m)/(d+1)) * (r d m : Q)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_display_bundle_rat` — Bundles both equalities of the `q_{d,m}` display (lines 6437-6441) over `Q`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_eq_c_self_succ` — Special symmetry `r d (d+1) = c d (d+1)` (lines 6444, 6450).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_eq_zero_self_succ` — Vanishing `q d (d+1) = 0` (line 6444).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_eq_zero_iff` — Exact vanishing criterion `q d m = 0 <-> m = d + 1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_pos_iff` — Exact positivity criterion `0 < q d m <-> m <= d`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_lt_r_iff` — Exact strict inequality `c d m < r d m <-> m <= d`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_pos_of_le` — Corollary: `m <= d` implies `0 < q d m`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_lt_r_of_le` — Corollary: `m <= d` implies `c d m < r d m`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_pos_of_one_le_le` — Requested form: `1 <= m` and `m <= d` imply `0 < q d m` (line 6444).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_lt_r_of_one_le_le` — Requested form: `1 <= m` and `m <= d` imply `c d m < r d m`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.Rlin` — Coefficient linear combination `R_m = r_{d,m} * A + c_{d,m} * K` via `nsmul` in an `AddCommGroup`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.Dlin` — Coefficient linear combination `D_m = R_m + c_{d,m} * B` via `nsmul` (line 3358).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.Dlin_sub_eq` — Natural-scalar linear identity `D_m - c_{d,m}(K+B) = r_{d,m} A` (line 3379).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.D_sub_eq_zsmul` — Integer-scalar linear identity `D - c_{d,m}(K+B) = r_{d,m} A` given `R = r A + c K`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.anticanonical_zsmul` — Anticanonical linear combination `r*(-v) + c*v = q_{d,m}*(-v)` over `Z`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.Rlin_one_two` — Curve `m = 2` coefficient combination `Rlin 1 2 A K = 3 * A + 3 * K`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.coeff_pair_one_two` — Coefficient pair `(r 1 2, c 1 2) = (3, 3)`.
 
-| Kind | Full name | One-sentence description |
-|---|---|---|
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_r_two` | Del Pezzo rank formula `r 2 m = (m+2).choose 2` (line 6483). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_two_one` | Numeric value `r 2 1 = 3`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_two_one` | Numeric value `c 2 1 = 1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_two_two` | Numeric value `r 2 2 = 6` (line 6504). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_two_two` | Numeric value `c 2 2 = 4`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.r_two_three` | Numeric value `r 2 3 = 10`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.c_two_three` | Numeric value `c 2 3 = 10`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_two_three` | Numeric vanishing coefficient `q 2 3 = 0` (lines 6528-6530). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_two_one` | Numeric value `q 2 1 = 2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.q_two_two` | Numeric value `q 2 2 = 2`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_cases` | Given `e <= 9`, `1 <= m`, and `e+1 = r 2 m`, proves `(e,m)` is one of the three listed pairs. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_iff` | Exact iff for `e + 1 = r 2 m` under `1 <= e <= 9` and `1 <= m` (lines 6485-6488). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_pair_cases` | Ordered-pair form of the three Del Pezzo solutions `(e, m)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_nsmul` | Coefficient identity `3*(-v) + 1*v = 2*(-v)` for degree-2 Del Pezzo `R_1` (line 6496). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_Rlin` | `Rlin 2 1 (-v) v = 2 * (-v)` from general `r` and `c` definitions. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_zsmul` | Integer-scalar form `r_{2,1}*(-v) + c_{2,1}*v = 2*(-v)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg5_R2_nsmul` | Coefficient identity `6*(-v) + 4*v = 2*(-v)` for degree-5 Del Pezzo `R_2` (lines 6504, 6523). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg5_R2_Rlin` | `Rlin 2 2 (-v) v = 2 * (-v)` from general `r` and `c` definitions. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg9_R3_Rlin_zero` | Degree-9 case coefficient vanishing `Rlin 2 3 (-v) v = 0` (line 6530 coefficient shadow). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg9_anticanonical_zsmul_zero` | Integer-scalar anticanonical combination vanishes at `m = 3` via `q_{2,3} = 0`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.projSpace_jet_vanishing_coeff` | Bundled `r_{d,d+1} = c_{d,d+1}` and `q_{d,d+1} = 0` vanishing criterion (prop:4446 numerical part). |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.projSpace_jet_q_vanishing_iff` | Exact `q_{d,m}` vanishing criterion `m = d + 1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.genus_one_degree_sq_nat` | Natural-number genus-one degree `l^2` from `m + 1 = l` and `1 <= l`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.curve_R2_coeff_and_degree` | Curve `R_2` combination `3*A + 3*K` and degree `3*l + 3*(2g-2)` under `deg` hom. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_R2_degree` | End-to-end check: at `l = 3, g = 1`, `R_2 = 3A + 3K` and `deg R_2 = 3^2 = 9`. |
-| `def` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq` | Defines plane-cubic vanishing sequence `(0, 1, n)` as a `Fin 3 -> N` function. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_zero` | First entry of plane-cubic sequence `(0,1,n)` is `0`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_one` | Second entry of plane-cubic sequence `(0,1,n)` is `1`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_two` | Third entry of plane-cubic sequence `(0,1,n)` is `n`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_strictMono` | Proves `(0,1,n)` is strictly monotone on `Fin 3` when `2 <= n`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubic_multiplicityFin` | Computes Wronskian multiplicity of `(0,1,n)` as `n - 2` in `N`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubic_multiplicity_nonflex` | Computes multiplicity `0` for the non-flex parameter `n = 2`, sequence `(0,1,2)`. |
-| `theorem` | `Papers.arxiv_2612_25799.JetNumerics.planeCubic_multiplicity_flex` | Computes multiplicity `1` for the flex parameter `n = 3`, sequence `(0,1,3)`. |
+### `Papers/arxiv_2612_25799/JetNumericsWronskian.lean`（模块 `Papers.arxiv_2612_25799.JetNumericsWronskian`，46 个声明）
 
-## 6. Ready-to-use `lean_declarations` suggestions for paper-owner (schema 2.0.0 `units`)
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.le_of_strictMono_nat` — Strictly increasing `a : N -> N` satisfies `i <= a i` (`StrictMono.le_apply`).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.fin_val_le_of_strictMono` — Strictly increasing `a : Fin (m+1) -> N` satisfies `(i : N) <= a i`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicity` — Defines Wronskian multiplicity `sum_{i=0}^m (a i - i)` over `range (m+1)` in `N`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicity_eq_sub` — Natural `tsub` sum identity `sum (a i - i) = sum a_i - sum i` using `i <= a i`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.sum_wronskianMultiplicity_int` — Untruncated integer sum identity `sum (a i - i) = sum a_i - sum i` over `range (m+1)`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicityFin` — Defines Wronskian multiplicity for sequences indexed by `Fin (m+1)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicityFin_eq_sub` — Natural `tsub` sum formula for `Fin (m+1)`-indexed strictly monotone sequences.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.sum_fin_wronskianMultiplicity_int` — Integer sum difference formula for `Fin (m+1)`-indexed sequences.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_int` — Integer identity `(m+1)(l + m(g-1)) = r_{1,m} l + c_{1,m}(2g-2)` (lines 6735-6736).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_rat` — Rational version of `(m+1)(l + m(g-1)) = r_{1,m} l + c_{1,m}(2g-2)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_rat` — For `deg : V ->+ Q`, `deg (Rlin d m A K) = r_{d,m} deg A + c_{d,m} deg K`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_curve_formula` — Curve degree formula `deg (Rlin 1 m A K) = (m+1)(l + m(g-1))` from `deg A = l`, `deg K = 2g-2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred` — Genus-one parameter relation: `m + 1 = l` implies `m = l - 1` in `N` (line 6896).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred_int` — Integer version `(m : Z) = l - 1` from `(m : Z) + 1 = l`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_int` — Genus-one degree `(m+1)(l + m(1-1)) = l^2` over `Z` from `m+1 = l`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_rat` — Genus-one degree `(m+1)(l + m(1-1)) = l^2` over `Q` from `m+1 = l`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_rc_degree_genus_one_int` — Genus-one `r_{1,m} l + c_{1,m}(2*1-2) = l^2` over `Z`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_m` — From `m + 1 = 3` deduces `m = 2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_int` — Explicit `ell = 3` case: `r_{1,2}*3 + c_{1,2}*(2*1-2) = 3^2` in `Z` (equals 9).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_rat` — Explicit `ell = 3` case in `Q`: Wronskian degree expression equals `3^2 = 9`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.descFact` — Defines descending factorial polynomial value `descFact x i = prod_{k<i} (x - k)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.descPochhammer_eval_eq_descFact` — Connects `descFact` with Mathlib `descPochhammer K i` evaluation.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.descMat` — Defines unscaled falling-factorial matrix `(descFact (v j) i)_{i,j}`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.binomMat` — Defines binomial Wronskian matrix `(binom(a j, i))_{i,j}` over a field.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_descMat` — Proves `det (descMat v) = det (Matrix.vandermonde v)` via monic polynomial matrix theorem.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_descMat_ne_zero_of_injective` — Nonzero determinant of `descMat v` whenever `v` is injective.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.injective_cast_strictMono` — Strictly increasing natural `a` maps to injective `v j = (a j : K)` in a CharZero field.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_descMat_ne_zero_of_strictMono` — CharZero nonvanishing of `det (descMat ((a j : K)))` for strictly increasing `a`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.binomMat_eq_rowScale_descMat` — Entrywise row scaling `binom(a_j, i) = (i!)^{-1} * descFact (a_j) i`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_inv_fact_mul_vandermonde` — Determinant factorisation `det binomMat = (prod (i!)^{-1}) * det Vandermonde`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_vandermonde_prod` — Explicit product form over pairs `i < j` (`j in Finset.Ioi i`) matching lines 6817-6820.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_div_vandermonde` — Exact quotient Vandermonde formula `det binomMat = (prod_{i<j}(a_j-a_i)) / (prod i!)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.prod_inv_factorial_ne_zero` — The row-scaling product `prod_{i<n} ((i! : K)^{-1})` is nonzero in a CharZero field.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_binomMat_ne_zero_of_strictMono` — CharZero nonvanishing of `det (binomMat a)` for strictly increasing `a` (lines 6833-6834).
+- `def` `Papers.arxiv_2612_25799.JetNumerics.scaleRows` — Defines row scaling matrix product `Matrix.diagonal d * M`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.scaleRows_apply` — Entrywise formula `scaleRows d M i j = d i * M i j`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_scaleRows` — Determinant scaling formula `det (scaleRows d M) = (prod d) * det M`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_scaleRows_ne_zero_iff` — Row scaling by nonzero factors preserves `det != 0` (iff).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_invFact_scaleRows_ne_zero_iff` — Factorial row scaling by `(i!)^{-1}` preserves determinant nonvanishing (iff).
+- `def` `Papers.arxiv_2612_25799.JetNumerics.wronskianMat` — Defines classical Wronskian matrix `((derivative^[i]) (f j)).eval z`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.jetMat` — Defines normalised jet evaluation matrix with row factors `(i!)^{-1}`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.jetMat_entry` — Entrywise formula for `jetMat f z i j` as `(i!)^{-1}` times iterated derivative at `z`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.factorial_mul_taylor_coeff` — Proves `i! * (f.taylor z).coeff i = ((derivative^[i]) f).eval z` (line 6794).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.taylor_coeff_eq_inv_factorial_mul_deriv` — Proves `(f.taylor z).coeff i = (i!)^{-1} * (d^i f)(z)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.jetMat_entry_eq_taylor_coeff` — Identifies each `jetMat` entry with the Taylor coefficient `(f_j.taylor z).coeff i`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.det_jetMat_ne_zero_iff_det_wronskianMat` — Jet evaluation determinant nonzero iff classical Wronskian determinant nonzero (lines 6837-6843).
 
-All unit IDs below were programmatically verified to exist in committed `paper-map.json` (schema 2.0.0, latest main). Paper-owner/reviewer must fill the companion fields: for `formalized`, set `cloud_run_url` (and `worker`); for `proved` on equations, set `cloud_run_url`, `axiom_footprint`, `worker`, plus independent non-writer `reviewer` and `review_note` written by that reviewer (`reviewer != worker`). All `theorem_env` lists are partial and must use `status: "in_progress"` (never `proved`).
+### `Papers/arxiv_2612_25799/JetNumericsExamples.lean`（模块 `Papers.arxiv_2612_25799.JetNumericsExamples`，33 个声明）
 
-- `display_block:363` -> `status: "formalized"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.r",
-    "Papers.arxiv_2612_25799.JetNumerics.c"
-  ]
-  ```
-- `display_block:2632` -> `status: "formalized"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.r",
-    "Papers.arxiv_2612_25799.JetNumerics.c"
-  ]
-  ```
-- `display_block:4733` -> `status: "proved (equation; full statement proved)"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.sum_Icc_one_paper_form",
-    "Papers.arxiv_2612_25799.JetNumerics.sum_range_choose_eq_c"
-  ]
-  ```
-- `display_block:6436` -> `status: "proved (equation; full statement over Q proved)"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.q_display_bundle_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.q_cast_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.q_eq_formula_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.q"
-  ]
-  ```
-- `display_block:6816` -> `status: "proved (equation; full determinant identity proved)"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_div_vandermonde",
-    "Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_vandermonde_prod",
-    "Papers.arxiv_2612_25799.JetNumerics.binomMat"
-  ]
-  ```
-- `prose_block:4903` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.mul_r_eq"
-  ]
-  ```
-- `prose_block:2637` -> `status: "in_progress (pure boundary values r_{d,0}=1, c_{d,0}=0 proved)"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.r_d_zero",
-    "Papers.arxiv_2612_25799.JetNumerics.c_d_zero"
-  ]
-  ```
-- `prop:3336` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.Rlin",
-    "Papers.arxiv_2612_25799.JetNumerics.Dlin",
-    "Papers.arxiv_2612_25799.JetNumerics.Dlin_sub_eq",
-    "Papers.arxiv_2612_25799.JetNumerics.D_sub_eq_zsmul"
-  ]
-  ```
-- `display_block:3453` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.Dlin",
-    "Papers.arxiv_2612_25799.JetNumerics.Dlin_sub_eq",
-    "Papers.arxiv_2612_25799.JetNumerics.D_sub_eq_zsmul"
-  ]
-  ```
-- `prop:4446` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.r_eq_c_self_succ",
-    "Papers.arxiv_2612_25799.JetNumerics.q_eq_zero_self_succ",
-    "Papers.arxiv_2612_25799.JetNumerics.q_eq_zero_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.q_pos_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.c_lt_r_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.projSpace_jet_vanishing_coeff",
-    "Papers.arxiv_2612_25799.JetNumerics.projSpace_jet_q_vanishing_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.q_pos_of_one_le_le",
-    "Papers.arxiv_2612_25799.JetNumerics.c_lt_r_of_one_le_le"
-  ]
-  ```
-- `exa:6471` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.r_two_eq",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_r_two",
-    "Papers.arxiv_2612_25799.JetNumerics.r_two_one",
-    "Papers.arxiv_2612_25799.JetNumerics.c_two_one",
-    "Papers.arxiv_2612_25799.JetNumerics.r_two_two",
-    "Papers.arxiv_2612_25799.JetNumerics.c_two_two",
-    "Papers.arxiv_2612_25799.JetNumerics.r_two_three",
-    "Papers.arxiv_2612_25799.JetNumerics.c_two_three",
-    "Papers.arxiv_2612_25799.JetNumerics.q_two_three",
-    "Papers.arxiv_2612_25799.JetNumerics.q_two_one",
-    "Papers.arxiv_2612_25799.JetNumerics.q_two_two",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_cases",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_pair_cases",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_nsmul",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_Rlin",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_zsmul",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg5_R2_nsmul",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg5_R2_Rlin",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg9_R3_Rlin_zero",
-    "Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg9_anticanonical_zsmul_zero"
-  ]
-  ```
-- `lem:6725` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.le_of_strictMono_nat",
-    "Papers.arxiv_2612_25799.JetNumerics.fin_val_le_of_strictMono",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicity",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicity_eq_sub",
-    "Papers.arxiv_2612_25799.JetNumerics.sum_wronskianMultiplicity_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicityFin",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskianMultiplicityFin_eq_sub",
-    "Papers.arxiv_2612_25799.JetNumerics.sum_fin_wronskianMultiplicity_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_curve_formula",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_rc_degree_genus_one_int",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_m",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.descFact",
-    "Papers.arxiv_2612_25799.JetNumerics.descPochhammer_eval_eq_descFact",
-    "Papers.arxiv_2612_25799.JetNumerics.descMat",
-    "Papers.arxiv_2612_25799.JetNumerics.binomMat",
-    "Papers.arxiv_2612_25799.JetNumerics.det_descMat",
-    "Papers.arxiv_2612_25799.JetNumerics.det_descMat_ne_zero_of_injective",
-    "Papers.arxiv_2612_25799.JetNumerics.injective_cast_strictMono",
-    "Papers.arxiv_2612_25799.JetNumerics.det_descMat_ne_zero_of_strictMono",
-    "Papers.arxiv_2612_25799.JetNumerics.binomMat_eq_rowScale_descMat",
-    "Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_inv_fact_mul_vandermonde",
-    "Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_vandermonde_prod",
-    "Papers.arxiv_2612_25799.JetNumerics.det_binomMat_eq_prod_div_vandermonde",
-    "Papers.arxiv_2612_25799.JetNumerics.prod_inv_factorial_ne_zero",
-    "Papers.arxiv_2612_25799.JetNumerics.det_binomMat_ne_zero_of_strictMono",
-    "Papers.arxiv_2612_25799.JetNumerics.scaleRows",
-    "Papers.arxiv_2612_25799.JetNumerics.scaleRows_apply",
-    "Papers.arxiv_2612_25799.JetNumerics.det_scaleRows",
-    "Papers.arxiv_2612_25799.JetNumerics.det_scaleRows_ne_zero_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.det_invFact_scaleRows_ne_zero_iff",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskianMat",
-    "Papers.arxiv_2612_25799.JetNumerics.jetMat",
-    "Papers.arxiv_2612_25799.JetNumerics.jetMat_entry",
-    "Papers.arxiv_2612_25799.JetNumerics.factorial_mul_taylor_coeff",
-    "Papers.arxiv_2612_25799.JetNumerics.taylor_coeff_eq_inv_factorial_mul_deriv",
-    "Papers.arxiv_2612_25799.JetNumerics.jetMat_entry_eq_taylor_coeff",
-    "Papers.arxiv_2612_25799.JetNumerics.det_jetMat_ne_zero_iff_det_wronskianMat",
-    "Papers.arxiv_2612_25799.JetNumerics.r_one",
-    "Papers.arxiv_2612_25799.JetNumerics.two_mul_c_one",
-    "Papers.arxiv_2612_25799.JetNumerics.c_one_eq_div",
-    "Papers.arxiv_2612_25799.JetNumerics.Rlin",
-    "Papers.arxiv_2612_25799.JetNumerics.Dlin"
-  ]
-  ```
-- `cor:6858` -> `status: "in_progress"`:
-  ```json
-  [
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.deg_Rlin_curve_formula",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_m_eq_pred_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_degree_genus_one_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_rc_degree_genus_one_int",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_m",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_int",
-    "Papers.arxiv_2612_25799.JetNumerics.wronskian_genus_one_ell_three_rat",
-    "Papers.arxiv_2612_25799.JetNumerics.r_one_two",
-    "Papers.arxiv_2612_25799.JetNumerics.c_one_two",
-    "Papers.arxiv_2612_25799.JetNumerics.coeff_pair_one_two",
-    "Papers.arxiv_2612_25799.JetNumerics.Rlin_one_two",
-    "Papers.arxiv_2612_25799.JetNumerics.curve_R2_coeff_and_degree",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_R2_degree",
-    "Papers.arxiv_2612_25799.JetNumerics.genus_one_degree_sq_nat"
-  ]
-  ```
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_r_two` — Del Pezzo rank formula `r 2 m = (m+2).choose 2` (line 6483).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_two_one` — Numeric value `r 2 1 = 3`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_two_one` — Numeric value `c 2 1 = 1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_two_two` — Numeric value `r 2 2 = 6` (line 6504).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_two_two` — Numeric value `c 2 2 = 4`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.r_two_three` — Numeric value `r 2 3 = 10`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.c_two_three` — Numeric value `c 2 3 = 10`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_two_three` — Numeric vanishing coefficient `q 2 3 = 0` (lines 6528-6530).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_two_one` — Numeric value `q 2 1 = 2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.q_two_two` — Numeric value `q 2 2 = 2`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_cases` — Given `e <= 9`, `1 <= m`, and `e+1 = r 2 m`, proves `(e,m)` is one of the three listed pairs.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_iff` — Exact iff for `e + 1 = r 2 m` under `1 <= e <= 9` and `1 <= m` (lines 6485-6488).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_rank_eq_pair_cases` — Ordered-pair form of the three Del Pezzo solutions `(e, m)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_nsmul` — Coefficient identity `3*(-v) + 1*v = 2*(-v)` for degree-2 Del Pezzo `R_1` (line 6496).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_Rlin` — `Rlin 2 1 (-v) v = 2 * (-v)` from general `r` and `c` definitions.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg2_R1_zsmul` — Integer-scalar form `r_{2,1}*(-v) + c_{2,1}*v = 2*(-v)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg5_R2_nsmul` — Coefficient identity `6*(-v) + 4*v = 2*(-v)` for degree-5 Del Pezzo `R_2` (lines 6504, 6523).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg5_R2_Rlin` — `Rlin 2 2 (-v) v = 2 * (-v)` from general `r` and `c` definitions.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg9_R3_Rlin_zero` — Degree-9 case coefficient vanishing `Rlin 2 3 (-v) v = 0` (line 6530 coefficient shadow).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.delPezzo_deg9_anticanonical_zsmul_zero` — Integer-scalar anticanonical combination vanishes at `m = 3` via `q_{2,3} = 0`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.projSpace_jet_vanishing_coeff` — Bundled `r_{d,d+1} = c_{d,d+1}` and `q_{d,d+1} = 0` vanishing criterion (prop:4446 numerical part).
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.projSpace_jet_q_vanishing_iff` — Exact `q_{d,m}` vanishing criterion `m = d + 1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.genus_one_degree_sq_nat` — Natural-number genus-one degree `l^2` from `m + 1 = l` and `1 <= l`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.curve_R2_coeff_and_degree` — Curve `R_2` combination `3*A + 3*K` and degree `3*l + 3*(2g-2)` under `deg` hom.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.genus_one_ell_three_R2_degree` — End-to-end check: at `l = 3, g = 1`, `R_2 = 3A + 3K` and `deg R_2 = 3^2 = 9`.
+- `def` `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq` — Defines plane-cubic vanishing sequence `(0, 1, n)` as a `Fin 3 -> N` function.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_zero` — First entry of plane-cubic sequence `(0,1,n)` is `0`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_one` — Second entry of plane-cubic sequence `(0,1,n)` is `1`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_two` — Third entry of plane-cubic sequence `(0,1,n)` is `n`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubicSeq_strictMono` — Proves `(0,1,n)` is strictly monotone on `Fin 3` when `2 <= n`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubic_multiplicityFin` — Computes Wronskian multiplicity of `(0,1,n)` as `n - 2` in `N`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubic_multiplicity_nonflex` — Computes multiplicity `0` for the non-flex parameter `n = 2`, sequence `(0,1,2)`.
+- `theorem` `Papers.arxiv_2612_25799.JetNumerics.planeCubic_multiplicity_flex` — Computes multiplicity `1` for the flex parameter `n = 3`, sequence `(0,1,3)`.
+
