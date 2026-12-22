@@ -62,10 +62,6 @@ Definitions and boundaries of the four counters:
    `review_note` from a **non-writer** statement-faithfulness review (`reviewer != worker`, enforced by CI)
    checking quantifier domain (no toy-model substitution for real geometric/volume domains), all
    hypotheses, symbol mappings to real Lean definitions, non-trivial non-empty instances, and the
-   `#print axioms` footprint. Every `proved` unit must also carry `reviewer` and
-   `review_note` from a **non-writer** statement-faithfulness review (`reviewer != worker`, enforced by CI)
-   checking quantifier domain (no toy-model substitution for real geometric/volume domains), all
-   hypotheses, symbol mappings to real Lean definitions, non-trivial non-empty instances, and the
    `#print axioms` footprint.
 2. `definitions_formalized / definition_units_total` (0 / 134): `definition_units_total` is the
    number of non-theorem units with deterministic `content_kind == "definition"` (134 units from
