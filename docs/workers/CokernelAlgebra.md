@@ -232,3 +232,18 @@
   ```
 - **已证部分**：证明行 2047–2053 的核心代数断言——`Φ_{X',A'}` 行列式截面相差标量 `c_f^r` 因子（矩阵版：单位标量 `c` 缩放矩阵后 `(c • A).det` 相差单位 `u : Rˣ`，见 `det_smul_eq_unit_mul`），且乘以非零/单位标量不改变行列式理想（即局部除子方程理想不变，`span_det_smul_unit_eq`、域上非零标量版 `span_det_smul_ne_zero_field_eq`）。
 - **未证部分**：数据范畴/过程 `𝒞` 与 `Φ` 的函子性赋值、`E_{X,A}, F_{X,A}` 为非零凝聚自反层的对象结构、同构不变性假设中 `α_f, β_f` 及 `c_f ∈ k^*` 的层同构等式 `β_f ∘ Φ_{X',A'} = c_f f^* Φ_{X,A} ∘ α_f`、线丛同构 `M_{Φ_{X',A'}} ≃ f^* M_{Φ_{X,A}}`、以及全局 Weil 除子拉回等式 `D_{X',A'} = f^* D_{X,A}`（行 2023–2025）。
+
+## 补充：合并最新 `origin/main`（schema-v2）后的条目定位与状态合规说明
+
+- 已按 paper-owner 指示执行 `git fetch origin && git merge origin/main --no-edit`，将 `origin/main` 合并到本分支；合并只引入 paper-owner 在 `main` 上的文件（`paper-map.json` schema-v2、`scripts/verify_repo.py` 含 `if rel in pm['modules']:` 守卫、`scripts/source_partition.py` 及配套文档/指标文件），未改动本 worker 的任何 `.lean` 声明与哈希。
+- 此前代码绿色 run（`50989970977`）与首个报告 commit 绿色 run（`50991641135`）就已经包含修复后的 `verify_repo.py`（`c453ad8` 早已在本分支历史中），上述 `WORKER_EXTRA_MODULES_JSON` 哈希保持不变。
+- 在 `paper-map.json` schema `2.0.0`（`units` 全源不相交分区）下，三个条目均为 `unit_type: "theorem_env"`、`content_kind: "theorem"`，对应的 `id` 与 schema-v2 行跨度如下：
+
+| `unit.id` | `label` | `unit_type` | `start_line`–`end_line`（schema v2） | 建议 `status` |
+| --- | --- | --- | --- | --- |
+| `prop:1845` | `prop-determinantal-divisor` | `theorem_env` | 1845–1905 | `in_progress` |
+| `constr:1986` | `constr-canonically-determined-divisors` | `theorem_env` | 1986–2031 | `in_progress` |
+| `prop:2070` | `prop-determinantal-divisors-families` | `theorem_env` | 2070–2123 | `in_progress` |
+
+- 合规性说明：`scripts/source_partition.py` 的 `validate_units_policy` 对 `theorem_env` 允许状态为 `unmapped` / `in_progress` / `proved`；将上述 unit 设为 `in_progress` 并填入 `lean_declarations`、`worker`、`cloud_run_url` 后，`compute_stats` 中的 `theorems_proved`、`definitions_formalized`、`equations_proved`、`prose_connective_reviewed` 四个头部指标仍为 `0`，因此 `README.md`、`docs/NEXT.md`、`docs/SourceMap.md`、`formalization.yaml` 中 CI 强校验的指标行/块均无需改动（只需 paper-owner 同步更新 `paper-map.json` 的 `units` 进度字段与 `proof-manifest.json`）。
+- 上文第 1/2/3 节标题中括号内的旧行号（1845–1904、2070–2122、1986–2030）为论文 `\end{...}` 所在行（v1 口径），在上表中同时给出了 schema-v2 unit 的完整行跨度，二者指向完全相同的三个 LaTeX 环境（`id` 完全一致）。
