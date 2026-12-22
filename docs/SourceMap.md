@@ -49,8 +49,8 @@ contained verbatim inside a single v2 `display_block`, `theorem_env`, or front/b
 ## Four completely separate progress metrics
 
 - Theorems proved (`theorem_env` only): `0 / 61`
-- Definitions formalized (definition units): `0 / 134`
-- Equations proved (equation units): `0 / 403`
+- Definitions formalized (definition units): `2 / 134`
+- Equations proved (equation units): `3 / 403`
 - Connective prose reviewed (reviewed, not theorems): `0`
 
 

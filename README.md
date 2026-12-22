@@ -37,8 +37,8 @@ environment is claimed proved yet; `Basic.lean` proves 5 preliminary `Φ_c` and 
 Metrics below are machine-verified in CI against `paper-map.json`:
 
 - Theorems proved (`theorem_env` only): `0 / 61`
-- Definitions formalized (definition units): `0 / 134`
-- Equations proved (equation units): `0 / 403`
+- Definitions formalized (definition units): `2 / 134`
+- Equations proved (equation units): `3 / 403`
 - Connective prose reviewed (reviewed, not theorems): `0`
 
 Assignments and wave status live in `docs/NEXT.md`.
