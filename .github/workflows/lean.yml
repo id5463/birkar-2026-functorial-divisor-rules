@@ -29,10 +29,10 @@ jobs:
             | sh -s -- -y --default-toolchain none --no-modify-path
           export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          lake exe cache get --lazy \
+          lake exe cache get --lazy --skip-cslib --skip-cslib-frontier \
             --cache-dir "${RUNNER_TEMP:-$PWD/.lake}/lake-cache-store"
           rm -rf "$HOME/.cache/mathlib"
-      - name: Build Lean project and run lean-action axiom audit in cloud
+      - name: Build Lean project with lean-action (cloud)
         uses: leanprover/lean-action@v1
         with:
           use-github-cache: "false"
@@ -40,15 +40,23 @@ jobs:
           build: "true"
           test: "false"
           lint: "false"
-          axiom-audit: "true"
-          axiom-audit-root: "Papers.arxiv_2612_25799"
-          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
-      - name: Run Audit.lean and source/manifest verification in cloud
+          axiom-audit: "false"
+      - name: Strict three-axiom audit of every Papers module and repo manifest checks
         shell: bash
         env:
           ALLOW_NEW_MODULES: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'worker/') && '1' || '0' }}
         run: |
+          set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
+          AA_DIR="$RUNNER_TEMP/axiom-audit-pinned"
+          git clone --depth 1 --branch v0.1.2 https://github.com/leanprover-community/axiom-audit.git "$AA_DIR"
+          test "$(git -C "$AA_DIR" rev-parse HEAD)" = "46024e005996495c65ef609368e11ab39c4222e3"
+          cp lean-toolchain "$AA_DIR/lean-toolchain"
+          (cd "$AA_DIR" && lake build)
+          lake env "$AA_DIR/.lake/build/bin/axiom-audit" \
+            --allow propext,Classical.choice,Quot.sound \
+            --root Papers.arxiv_2612_25799 \
+            --modules-from Papers
           lake env lean Audit.lean > manual-audit.log 2>&1
           cat manual-audit.log
           python3 scripts/verify_repo.py manual-audit.log
