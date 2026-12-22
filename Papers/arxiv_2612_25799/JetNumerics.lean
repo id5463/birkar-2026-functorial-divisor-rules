@@ -85,6 +85,17 @@ theorem r_two_eq (m : ℕ) : r 2 m = (m + 2).choose 2 := by
   unfold r
   rw [Nat.add_comm 2 m]
 
+theorem r_d_zero (d : ℕ) : r d 0 = 1 := by
+  unfold r
+  rw [Nat.add_zero, Nat.choose_self]
+
+theorem c_d_zero (d : ℕ) : c d 0 = 0 := by
+  unfold c
+  rw [Nat.add_zero, Nat.choose_eq_zero_of_lt (show d < d + 1 by omega)]
+
+theorem q_d_zero (d : ℕ) : q d 0 = 1 := by
+  simp [q, r_d_zero, c_d_zero]
+
 theorem c_one_eq_choose_two (m : ℕ) : c 1 m = (m + 1).choose 2 := by
   have h1 : 1 + m = m + 1 := by omega
   have h2 : 1 + 1 = 2 := by omega
