@@ -77,6 +77,31 @@ theorem sum_range_choose_eq_c (d m : ℕ) :
     ∑ i ∈ Finset.range m, (d + i).choose d = c d m :=
   sum_range_choose_eq_choose d m
 
+/-- One-based hockey-stick form `∑_{i=1}^m binom(d + (i - 1), d) = c_{d,m}` (line 4734). -/
+theorem sum_Icc_one_sub_choose_eq_c (d m : ℕ) :
+    ∑ i ∈ Finset.Icc 1 m, (d + (i - 1)).choose d = c d m := by
+  induction m with
+  | zero =>
+      have h0 : Finset.Icc 1 0 = (∅ : Finset ℕ) := by decide
+      rw [h0, Finset.sum_empty, c_d_zero]
+  | succ m ih =>
+      rw [Finset.sum_Icc_succ_top (show 1 ≤ m + 1 by omega)
+        (fun i => (d + (i - 1)).choose d), ih]
+      change c d m + (d + ((m + 1) - 1)).choose d = c d (m + 1)
+      have hs : m + 1 - 1 = m := by omega
+      rw [hs, Nat.add_comm]
+      exact r_add_c_eq_c_succ d m
+
+/-- Literal paper form `∑_{i=1}^m binom(d + i - 1, d) = c_{d,m}` at line 4734. -/
+theorem sum_Icc_one_paper_form (d m : ℕ) :
+    ∑ i ∈ Finset.Icc 1 m, (d + i - 1).choose d = c d m := by
+  rw [← sum_Icc_one_sub_choose_eq_c d m]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have hi1 : 1 ≤ i := (Finset.mem_Icc.mp hi).1
+  have harg : d + i - 1 = d + (i - 1) := by omega
+  rw [harg]
+
 theorem r_one (m : ℕ) : r 1 m = m + 1 := by
   unfold r
   rw [Nat.add_comm 1 m, Nat.choose_one_right]
@@ -148,6 +173,13 @@ theorem q_cast_eq_formula_rat (d m : ℕ) :
       ((d : ℚ) + 1 - (m : ℚ)) / ((d : ℚ) + 1) * (r d m : ℚ) := by
   rw [q_cast_rat]
   exact q_eq_formula_rat d m
+
+/-- Both equalities of the `q_{d,m}` display at lines 6437–6441, stated together over `ℚ`. -/
+theorem q_display_bundle_rat (d m : ℕ) :
+    (q d m : ℚ) = (r d m : ℚ) - (c d m : ℚ) ∧
+      (r d m : ℚ) - (c d m : ℚ) =
+        ((d : ℚ) + 1 - (m : ℚ)) / ((d : ℚ) + 1) * (r d m : ℚ) :=
+  ⟨q_cast_rat d m, q_eq_formula_rat d m⟩
 
 theorem r_eq_c_self_succ (d : ℕ) : r d (d + 1) = c d (d + 1) := by
   unfold r c

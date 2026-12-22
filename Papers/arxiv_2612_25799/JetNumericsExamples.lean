@@ -124,5 +124,47 @@ theorem genus_one_ell_three_R2_degree {V : Type*} [AddCommGroup V] (deg : V →+
   norm_num at h
   rw [h] <;> norm_num
 
+/-- Plane-cubic vanishing sequence `(0, 1, n)` at `m = 2` (`h^0 = 3`), indexed by `Fin 3`. -/
+def planeCubicSeq (n : ℕ) : Fin 3 → ℕ := ![0, 1, n]
+
+theorem planeCubicSeq_zero (n : ℕ) : planeCubicSeq n 0 = 0 := by
+  simp [planeCubicSeq]
+
+theorem planeCubicSeq_one (n : ℕ) : planeCubicSeq n 1 = 1 := by
+  simp [planeCubicSeq]
+
+theorem planeCubicSeq_two (n : ℕ) : planeCubicSeq n 2 = n := by
+  simp [planeCubicSeq]
+
+theorem planeCubicSeq_strictMono {n : ℕ} (hn : 2 ≤ n) : StrictMono (planeCubicSeq n) := by
+  rw [Fin.strictMono_iff_lt_succ]
+  intro i
+  fin_cases i
+  · change planeCubicSeq n 0 < planeCubicSeq n 1
+    rw [planeCubicSeq_zero, planeCubicSeq_one]
+    omega
+  · change planeCubicSeq n 1 < planeCubicSeq n 2
+    rw [planeCubicSeq_one, planeCubicSeq_two]
+    omega
+
+/-- Multiplicity `∑_{i=0}^2 (a_i - i)` for the plane-cubic sequence `(0, 1, n)` equals `n - 2`. -/
+theorem planeCubic_multiplicityFin (n : ℕ) :
+    wronskianMultiplicityFin (planeCubicSeq n) = n - 2 := by
+  unfold wronskianMultiplicityFin
+  rw [Fin.sum_univ_three]
+  change (planeCubicSeq n 0 - 0) + (planeCubicSeq n 1 - 1) + (planeCubicSeq n 2 - 2) = n - 2
+  rw [planeCubicSeq_zero, planeCubicSeq_one, planeCubicSeq_two]
+  omega
+
+/-- Non-flex value `(0, 1, 2)` has Wronskian multiplicity `0` (`n = 2`). -/
+theorem planeCubic_multiplicity_nonflex :
+    wronskianMultiplicityFin (planeCubicSeq 2) = 0 := by
+  simp [planeCubic_multiplicityFin]
+
+/-- Flex value `(0, 1, 3)` has Wronskian multiplicity `1` (`n = 3`). -/
+theorem planeCubic_multiplicity_flex :
+    wronskianMultiplicityFin (planeCubicSeq 3) = 1 := by
+  simp [planeCubic_multiplicityFin]
+
 end JetNumerics
 end Papers.arxiv_2612_25799

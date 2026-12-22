@@ -213,6 +213,16 @@ theorem det_binomMat_eq_vandermonde_prod {K : Type*} [Field K] [CharZero K] {n :
           (((a j : ℕ) : K) - ((a i : ℕ) : K))) := by
   rw [det_binomMat_eq_prod_inv_fact_mul_vandermonde, Matrix.det_vandermonde]
 
+/-- Quotient form `det (binom(a_j, i)) = (∏_{i<j} (a_j - a_i)) / (∏_i i!)` (lines 6817–6820). -/
+theorem det_binomMat_eq_prod_div_vandermonde {K : Type*} [Field K] [CharZero K] {n : ℕ}
+    (a : Fin n → ℕ) :
+    (binomMat (K := K) a).det =
+      (∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (((a j : ℕ) : K) - ((a i : ℕ) : K))) /
+        (∏ i : Fin n, (((i : ℕ).factorial : K))) := by
+  rw [det_binomMat_eq_vandermonde_prod]
+  simp only [Finset.prod_inv_distrib, div_eq_mul_inv]
+  exact mul_comm _ _
+
 theorem prod_inv_factorial_ne_zero {K : Type*} [Field K] [CharZero K] (n : ℕ) :
     (∏ i : Fin n, (((i : ℕ).factorial : K)⁻¹)) ≠ 0 := by
   rw [Finset.prod_ne_zero_iff]
@@ -299,7 +309,7 @@ theorem factorial_mul_taylor_coeff {K : Type*} [Field K] (f : Polynomial K) (z :
   exact h2
 
 /-- Taylor coefficient `(f.taylor z).coeff i = (i!)⁻¹ * (d^i f)(z)` in a field. -/
-theorem taylor_coeff_eq_inv_factorial_mul_deriv {K : Type*} [Field K] (f : Polynomial K) (z : K)
+theorem taylor_coeff_eq_inv_factorial_mul_deriv {K : Type*} [Field K] [CharZero K] (f : Polynomial K) (z : K)
     (i : ℕ) :
     (Polynomial.taylor z f).coeff i =
       ((i.factorial : K)⁻¹) * ((Polynomial.derivative^[i]) f).eval z := by
