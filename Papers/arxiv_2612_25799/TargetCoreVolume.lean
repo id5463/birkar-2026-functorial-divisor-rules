@@ -125,10 +125,10 @@ theorem sigmaCYPrime_targetPoly (r : ℚ) (d : ℕ) (v : ℚ) :
   targetPoly_C_scale r d v
 
 /-- Jet binomial coefficient `r_{d,m} = C(d+m, d)` (line 364), cast to `ℚ`. -/
-def rJet (d m : ℕ) : ℚ := ((d + m).choose d : ℚ)
+noncomputable def rJet (d m : ℕ) : ℚ := ((d + m).choose d : ℚ)
 
 /-- Jet binomial coefficient `c_{d,m} = C(d+m, d+1)` (line 365), cast to `ℚ`. -/
-def cJet (d m : ℕ) : ℚ := ((d + m).choose (d + 1) : ℚ)
+noncomputable def cJet (d m : ℕ) : ℚ := ((d + m).choose (d + 1) : ℚ)
 
 theorem rJet_pos (d m : ℕ) : 0 < rJet d m := by
   unfold rJet
@@ -215,7 +215,7 @@ theorem cy_jet_sigma_full_chain {d : ℕ} {v r c t : ℚ} (hne : 1 + c * t ≠ 0
   ⟨jetSigmaPolyAt_targetPoly_eq_rpow_mul hne, CY_rpow_mul_eval r d v t⟩
 
 /-- Construct CY target numerical data with `Γ' = gammaCYPrime r d Γ` and `σ' = r^d σ` (lines 4319–4325). -/
-def targetDataOfCY (Ξ : NumericalData) (cp r : ℚ) (hcp : 0 < cp)
+noncomputable def targetDataOfCY (Ξ : NumericalData) (cp r : ℚ) (hcp : 0 < cp)
     (hratio : ∃ n : ℤ, 0 ≤ n ∧ Ξ.c / cp = (n : ℚ)) (hr : 0 < r) : TargetNumericalData where
   d := Ξ.d
   hd := Ξ.hd
@@ -241,7 +241,7 @@ theorem targetDataOfCY_sigma_eval (Ξ : NumericalData) (cp r t : ℚ) (hcp : 0 <
 
 /-- Construct target data with the general jet `Γ' = {r_{d,m}^e v | v ∈ Γ, 0 ≤ e ≤ d}` (line 4082)
 and a given target polynomial `σ'`. -/
-def targetDataWithJetGamma (Ξ : NumericalData) (cp : ℚ) (hcp : 0 < cp)
+noncomputable def targetDataWithJetGamma (Ξ : NumericalData) (cp : ℚ) (hcp : 0 < cp)
     (hratio : ∃ n : ℤ, 0 ≤ n ∧ Ξ.c / cp = (n : ℚ)) (m : ℕ) (σ' : Polynomial ℚ) :
     TargetNumericalData where
   d := Ξ.d
@@ -268,7 +268,7 @@ theorem ratio_two_over_one :
   norm_num
 
 /-- Concrete non-empty CY-scaled target data built from `sourceDataTwo` with `r = 2`, `c' = 1`. -/
-def targetDataCYScaled : TargetNumericalData :=
+noncomputable def targetDataCYScaled : TargetNumericalData :=
   targetDataOfCY sourceDataTwo 1 2 (by norm_num) ratio_two_over_one (by norm_num)
 
 theorem targetDataCYScaled_sigma_eval (t : ℚ) :
@@ -276,7 +276,7 @@ theorem targetDataCYScaled_sigma_eval (t : ℚ) :
   targetDataOfCY_sigma_eval sourceDataTwo 1 2 t (by norm_num) ratio_two_over_one (by norm_num)
 
 /-- Concrete non-empty jet-`Γ'` target data with `m = 1`. -/
-def targetDataJetScaled : TargetNumericalData :=
+noncomputable def targetDataJetScaled : TargetNumericalData :=
   targetDataWithJetGamma sourceDataTwo 1 (by norm_num) ratio_two_over_one 1 (targetPoly 1 1)
 
 theorem targetDataJetScaled_gamma_mem (q : ℚ) :

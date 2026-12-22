@@ -49,7 +49,7 @@ structure ModelData (Obj Cls Div Z FIdx : Type*) where
 /-- Membership predicate of `𝓕_slc(d, Φ_c, Γ, σ)` (paper lines 743–760, six conditions).
 External geometric statements are given by applying `G`'s predicates; algebraic conditions
 are direct `Set ℚ`, `ℚ`, `Finset ℚ` and polynomial equations. -/
-def PolarisedMinimalMember {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div]
+noncomputable def PolarisedMinimalMember {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (m : ModelData Obj Cls Div Z FIdx) : Prop :=
   (G.IsProjConnectedSLC m.carrier m.B m.dimX ∧ m.dimX = Ξ.d) ∧
@@ -60,7 +60,7 @@ def PolarisedMinimalMember {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div]
     (∃ ε : ℚ, 0 < ε ∧ ∀ t ∈ Set.Ioo 0 ε, m.volPoly.eval t = Ξ.sigma.eval t)
 
 /-- Zero-dimensional general fibre convention `vol(A|_F) = 1` (lines 779–780). -/
-def ZeroDimFibreConvention {Obj Cls Div Z FIdx : Type*}
+noncomputable def ZeroDimFibreConvention {Obj Cls Div Z FIdx : Type*}
     (m : ModelData Obj Cls Div Z FIdx) : Prop :=
   ∀ i ∈ m.generalFibres, m.fibreDim i = 0 → m.volF i = 1
 
@@ -224,7 +224,7 @@ structure FamilyData (Obj Base Cls Div Z GP FIdx : Type*) where
 4. `K_{X/S} + B` globally `Q`-Cartier over `S`;
 5. every geometric fibre belongs to `𝓕_slc(d, Φ_c, Γ, σ)`;
 6. fibre boundaries are obtained by divisorial pullback. -/
-def FamilyMemberPred {Obj Base Cls Div Z GP FIdx : Type*}
+noncomputable def FamilyMemberPred {Obj Base Cls Div Z GP FIdx : Type*}
     [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (fam : FamilyData Obj Base Cls Div Z GP FIdx) : Prop :=
@@ -257,15 +257,15 @@ structure FamilyIsomorphism (Div Cls : Type*) where
 
 /-- An isomorphism of families preserves the boundary `B` and class `A` (line 805):
 `pullB B' = B` and `pullA A' = A`. -/
-def FamilyIsoPreserving {Div Cls : Type*} (e : FamilyIsomorphism Div Cls)
+noncomputable def FamilyIsoPreserving {Div Cls : Type*} (e : FamilyIsomorphism Div Cls)
     (B B' : Div) (A A' : Cls) : Prop :=
   e.pullB B' = B ∧ e.pullA A' = A
 
-def FamilyIsomorphism.id (Div Cls : Type*) : FamilyIsomorphism Div Cls :=
+noncomputable def FamilyIsomorphism.id (Div Cls : Type*) : FamilyIsomorphism Div Cls :=
   ⟨fun b => b, fun a => a⟩
 
 /-- Pullback composition: `(e₁.comp e₂)` first pulls back along `e₂` then along `e₁`. -/
-def FamilyIsomorphism.comp {Div Cls : Type*} (e₁ e₂ : FamilyIsomorphism Div Cls) :
+noncomputable def FamilyIsomorphism.comp {Div Cls : Type*} (e₁ e₂ : FamilyIsomorphism Div Cls) :
     FamilyIsomorphism Div Cls :=
   ⟨fun b => e₁.pullB (e₂.pullB b), fun a => e₁.pullA (e₂.pullA a)⟩
 
@@ -304,14 +304,16 @@ theorem Subfunctor.iter_pullback_mem {Fam BaseMor : Type*} {ambient : Fam → Pr
   s.pullback_closed g₁ _ (s.pullback_closed g₂ F h)
 
 /-- Intersection of two subfunctors sharing the same base-change pullback operation. -/
-def subfunctorInter {Fam BaseMor : Type*} {ambient : Fam → Prop}
+noncomputable def subfunctorInter {Fam BaseMor : Type*} {ambient : Fam → Prop}
     (s₁ s₂ : Subfunctor Fam BaseMor ambient) (hpull : s₂.pullback = s₁.pullback) :
     Subfunctor Fam BaseMor ambient where
   mem F := s₁.mem F ∧ s₂.mem F
   mem_le F h := s₁.mem_le F h.1
   pullback := s₁.pullback
-  pullback_closed g F h :=
-    ⟨s₁.pullback_closed g F h.1, by rw [← hpull]; exact s₂.pullback_closed g F h.2⟩
+  pullback_closed g F h := by
+    refine ⟨s₁.pullback_closed g F h.1, ?_⟩
+    rw [← hpull]
+    exact s₂.pullback_closed g F h.2
 
 theorem subfunctorInter_mem_iff {Fam BaseMor : Type*} {ambient : Fam → Prop}
     (s₁ s₂ : Subfunctor Fam BaseMor ambient) (hpull : s₂.pullback = s₁.pullback) (F : Fam) :
@@ -319,7 +321,7 @@ theorem subfunctorInter_mem_iff {Fam BaseMor : Type*} {ambient : Fam → Prop}
   Iff.rfl
 
 /-- Geometric-fibre `lc` membership predicate for a subfunctor of `𝔉_slc` (lines 831–837). -/
-def LCFamilyMem {Obj Base Cls Div Z GP FIdx : Type*}
+noncomputable def LCFamilyMem {Obj Base Cls Div Z GP FIdx : Type*}
     [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (fam : FamilyData Obj Base Cls Div Z GP FIdx) : Prop :=
@@ -327,7 +329,7 @@ def LCFamilyMem {Obj Base Cls Div Z GP FIdx : Type*}
     ∀ s ∈ fam.geomPts, G.IsLC (fam.fibreModel s).carrier (fam.fibreModel s).B
 
 /-- Geometric-fibre `klt` membership predicate for a subfunctor of `𝔉_slc` (lines 831–837). -/
-def KltFamilyMem {Obj Base Cls Div Z GP FIdx : Type*}
+noncomputable def KltFamilyMem {Obj Base Cls Div Z GP FIdx : Type*}
     [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (fam : FamilyData Obj Base Cls Div Z GP FIdx) : Prop :=
@@ -346,7 +348,7 @@ theorem KltFamilyMem.toLC {Obj Base Cls Div Z GP FIdx : Type*}
   exact G.lc_of_klt _ _ (hklt s hs)
 
 /-- The `lc` subfunctor `𝔉_lc(d, Φ_c, Γ, σ)` (lines 831–837). -/
-def subfunctorLC {Obj Base Cls Div Z GP FIdx BaseMor : Type*}
+noncomputable def subfunctorLC {Obj Base Cls Div Z GP FIdx BaseMor : Type*}
     [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (pull : BaseMor → FamilyData Obj Base Cls Div Z GP FIdx →
@@ -363,7 +365,7 @@ def subfunctorLC {Obj Base Cls Div Z GP FIdx BaseMor : Type*}
   pullback_closed g fam h := ⟨ham_pull g fam h.1, hlc_pull g fam h.2⟩
 
 /-- The `klt` subfunctor `𝔉_klt(d, Φ_c, Γ, σ)` (lines 831–837). -/
-def subfunctorKlt {Obj Base Cls Div Z GP FIdx BaseMor : Type*}
+noncomputable def subfunctorKlt {Obj Base Cls Div Z GP FIdx BaseMor : Type*}
     [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (pull : BaseMor → FamilyData Obj Base Cls Div Z GP FIdx →
@@ -414,27 +416,27 @@ stability), `Div`/`Cls` elements as divisor/class degrees or integral coefficien
 as a contraction target coordinate. All predicates below are genuine inequalities, integer
 representation statements or pullback equations — none is constantly true. -/
 
-def toyProjSLC (x b : ℚ) (d : ℕ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ b ∧ 0 < d
-def toySLCPair (x b : ℚ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ b
-def toySemiample (div z : ℚ) : Prop := 0 ≤ div ∧ 0 ≤ z
-def toyQCIntMum (a : ℚ) : Prop := 0 ≤ a ∧ ∃ n : ℕ, a = (n : ℚ)
-def toyMCl (a : ℚ) : Prop := 0 ≤ a
-def toyAmpleOver (a z : ℚ) : Prop := 0 < a ∧ 0 ≤ z
-def toyDivAmpleOver (div z : ℚ) : Prop := 0 < div ∧ 0 ≤ z
-def toyRelMumDiv (div : ℚ) : Prop := ∃ n : ℕ, div = (n : ℚ)
-def toyLocStable (x b : ℚ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ b
-def toyGlobQCart (x b : ℚ) : Prop := 0 ≤ x ∧ 0 ≤ b
-def toyLC (x b : ℚ) : Prop := -1 ≤ x ∧ 0 ≤ b
-def toyKlt (x b : ℚ) : Prop := -1 < x ∧ 0 < b
-def toyEffDiv (div : ℚ) : Prop := 0 ≤ div
-def toyDivPull (b b' : ℚ) : Prop := b' = b
+noncomputable def toyProjSLC (x b : ℚ) (d : ℕ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ b ∧ 0 < d
+noncomputable def toySLCPair (x b : ℚ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ b
+noncomputable def toySemiample (div z : ℚ) : Prop := 0 ≤ div ∧ 0 ≤ z
+noncomputable def toyQCIntMum (a : ℚ) : Prop := 0 ≤ a ∧ ∃ n : ℕ, a = (n : ℚ)
+noncomputable def toyMCl (a : ℚ) : Prop := 0 ≤ a
+noncomputable def toyAmpleOver (a z : ℚ) : Prop := 0 < a ∧ 0 ≤ z
+noncomputable def toyDivAmpleOver (div z : ℚ) : Prop := 0 < div ∧ 0 ≤ z
+noncomputable def toyRelMumDiv (div : ℚ) : Prop := ∃ n : ℕ, div = (n : ℚ)
+noncomputable def toyLocStable (x b : ℚ) : Prop := 0 ≤ x ∧ x ≤ 1 ∧ 0 ≤ b
+noncomputable def toyGlobQCart (x b : ℚ) : Prop := 0 ≤ x ∧ 0 ≤ b
+noncomputable def toyLC (x b : ℚ) : Prop := -1 ≤ x ∧ 0 ≤ b
+noncomputable def toyKlt (x b : ℚ) : Prop := -1 < x ∧ 0 < b
+noncomputable def toyEffDiv (div : ℚ) : Prop := 0 ≤ div
+noncomputable def toyDivPull (b b' : ℚ) : Prop := b' = b
 
 theorem toy_lc_of_klt : ∀ (x b : ℚ), toyKlt x b → toyLC x b := by
   intro x b h
   exact ⟨le_of_lt h.1, le_of_lt h.2⟩
 
 /-- Concrete `GeometryTheory` on `ℚ` with non-trivial arithmetic predicates. -/
-def toyGeometryTheory : GeometryTheory ℚ ℚ ℚ ℚ where
+noncomputable def toyGeometryTheory : GeometryTheory ℚ ℚ ℚ ℚ where
   IsProjConnectedSLC := toyProjSLC
   IsSLCPair := toySLCPair
   IsSemiampleContraction := toySemiample
@@ -463,15 +465,15 @@ theorem toyKlt_not_everywhere_true : ¬ toyKlt (0 : ℚ) (0 : ℚ) := by
   have h2 : (0 : ℚ) < 0 := h.2
   linarith
 
-def toyBcoeffs : Set ℚ := {2}
-def toyDcoeffs : Set ℚ := {2}
-def toyFibres : Finset ℕ := {0}
-def toyVolF : ℕ → ℚ := fun _ => 1
-def toyFibreDim : ℕ → ℕ := fun _ => 0
-def toyGeomPts : Set ℕ := {0}
+noncomputable def toyBcoeffs : Set ℚ := {2}
+noncomputable def toyDcoeffs : Set ℚ := {2}
+noncomputable def toyFibres : Finset ℕ := {0}
+noncomputable def toyVolF : ℕ → ℚ := fun _ => 1
+noncomputable def toyFibreDim : ℕ → ℕ := fun _ => 0
+noncomputable def toyGeomPts : Set ℕ := {0}
 
 /-- Concrete polarised model data with `dim X = 1`, `B` coefficient set `{2} ⊂ Φ_2`, `volF = 1`. -/
-def toyModelData : ModelData ℚ ℚ ℚ ℚ ℕ where
+noncomputable def toyModelData : ModelData ℚ ℚ ℚ ℚ ℕ where
   carrier := (1 / 2 : ℚ)
   dimX := 1
   KX := 0
@@ -524,13 +526,13 @@ theorem toyModelData_zero_dim_fibre_exists :
   exact Finset.mem_singleton.mpr rfl
 
 /-- Bundled polarised minimal model value in the concrete small model. -/
-def toyPolarisedMinimalModel : PolarisedMinimalModel ℕ toyGeometryTheory sourceDataTwo where
+noncomputable def toyPolarisedMinimalModel : PolarisedMinimalModel ℕ toyGeometryTheory sourceDataTwo where
   model := toyModelData
   member := toyModelData_member
   zero_fibre_conv := toyModelData_zero_dim_conv
 
 /-- Toy model with `K_X + B = 0` (`KX = -2`, `B = 2`) for the Calabi–Yau volume corollaries. -/
-def toyModelCY : ModelData ℚ ℚ ℚ ℚ ℕ := { toyModelData with KX := -2 }
+noncomputable def toyModelCY : ModelData ℚ ℚ ℚ ℚ ℕ := { toyModelData with KX := -2 }
 
 theorem toyModelCY_hCY : toyModelCY.KX + toyModelCY.B = 0 := by
   show (-2 : ℚ) + 2 = 0
@@ -575,7 +577,7 @@ theorem toy_CY_volume_conclusions :
   exact ⟨hres.1, hres.2.1, hres.2.2.1, hres.2.2.2.2.2⟩
 
 /-- Concrete family data over `base = 0` with constant toy fibre `toyModelData`. -/
-def toyFamilyData : FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ where
+noncomputable def toyFamilyData : FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ where
   carrier := (1 / 2 : ℚ)
   base := 0
   B := 2
@@ -606,7 +608,7 @@ theorem toyFamilyMember :
     rfl
 
 /-- Identity isomorphism witness preserving `B` and `A` on `toyFamilyData`. -/
-def toyFamilyIsomorphism : FamilyIsomorphism ℚ ℚ :=
+noncomputable def toyFamilyIsomorphism : FamilyIsomorphism ℚ ℚ :=
   FamilyIsomorphism.id ℚ ℚ
 
 theorem toyFamilyIsoPreserving :
@@ -615,14 +617,14 @@ theorem toyFamilyIsoPreserving :
   familyIsoPreserving_id _ _
 
 /-- Concrete `lc` subfunctor value on the toy model (identity base-change pullback). -/
-def toyLCSubfunctor :
+noncomputable def toyLCSubfunctor :
     Subfunctor (FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ) ℚ
       (FamilyMemberPred toyGeometryTheory sourceDataTwo) :=
   subfunctorLC toyGeometryTheory sourceDataTwo (fun _ fam => fam)
     (fun _ _ h => h) (fun _ _ h => h)
 
 /-- Concrete `klt` subfunctor value on the toy model (identity base-change pullback). -/
-def toyKltSubfunctor :
+noncomputable def toyKltSubfunctor :
     Subfunctor (FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ) ℚ
       (FamilyMemberPred toyGeometryTheory sourceDataTwo) :=
   subfunctorKlt toyGeometryTheory sourceDataTwo (fun _ fam => fam)
@@ -648,7 +650,7 @@ theorem toyKltSubfunctor_mem_le_ambient :
   toyKltSubfunctor.mem_le toyFamilyData toyKltSubfunctor_mem
 
 /-- Subfunctor intersection witness on the toy family (`lc` intersected with `klt`). -/
-def toyInterSubfunctor :
+noncomputable def toyInterSubfunctor :
     Subfunctor (FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ) ℚ
       (FamilyMemberPred toyGeometryTheory sourceDataTwo) :=
   subfunctorInter toyLCSubfunctor toyKltSubfunctor rfl

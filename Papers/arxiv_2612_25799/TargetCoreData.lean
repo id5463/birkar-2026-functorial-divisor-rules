@@ -105,7 +105,7 @@ theorem nonempty_targetNumericalData_of_ratio (d : ℕ) (hd : 0 < d) (c cp : ℚ
      Gamma' := Γ, hGamma_pos' := hΓ, sigma' := σ }⟩
 
 /-- A small positive singleton `{1}` of rationals. -/
-def unitGamma : Finset ℚ := {1}
+noncomputable def unitGamma : Finset ℚ := {1}
 
 theorem unitGamma_pos : ∀ v ∈ unitGamma, 0 < v := by
   intro v hv
@@ -114,7 +114,7 @@ theorem unitGamma_pos : ∀ v ∈ unitGamma, 0 < v := by
   norm_num
 
 /-- Source numerical data with `c = 2`, `d = 1`, `Γ = {1}`, `σ(t) = t`. -/
-def sourceDataTwo : NumericalData where
+noncomputable def sourceDataTwo : NumericalData where
   d := 1
   hd := by norm_num
   c := 2
@@ -125,7 +125,7 @@ def sourceDataTwo : NumericalData where
   hsigma_deg := targetPoly_natDegree_le 1 1
 
 /-- Source numerical data with zero boundary parameter `c = 0`. -/
-def sourceDataZeroC : NumericalData where
+noncomputable def sourceDataZeroC : NumericalData where
   d := 1
   hd := by norm_num
   c := 0
@@ -136,7 +136,7 @@ def sourceDataZeroC : NumericalData where
   hsigma_deg := targetPoly_natDegree_le 1 1
 
 /-- Non-empty target data with `c = 0`, `c' = 1` (ratio `0`). -/
-def targetDataZeroOverOne : TargetNumericalData where
+noncomputable def targetDataZeroOverOne : TargetNumericalData where
   d := 1
   hd := by norm_num
   c := 0
@@ -155,7 +155,7 @@ theorem ratio_three_halves_over_quarter :
   norm_num
 
 /-- Non-empty target data with `c = 3/2`, `c' = 1/4` (ratio `6`). -/
-def targetDataRatioSix : TargetNumericalData where
+noncomputable def targetDataRatioSix : TargetNumericalData where
   d := 1
   hd := by norm_num
   c := 3 / 2
