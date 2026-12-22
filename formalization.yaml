@@ -49,6 +49,16 @@ status:
   sorry_in_definitions: 0
   external_megatheorem_count: 0
 
+paper_metrics:
+  theorems_proved: 0
+  theorems_total: 61
+  definitions_formalized: 0
+  definition_units_total: 134
+  equations_proved: 0
+  equation_units_total: 403
+  prose_connective_reviewed: 0
+  body_lines_partitioned: 7318
+
 fidelity:
   divergences: "See README.md#formalization-notes and docs/SourceMap.md"
 
