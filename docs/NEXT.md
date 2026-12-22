@@ -15,8 +15,8 @@
 ## Current separated progress (machine-checked in CI)
 
 - Theorems proved (`theorem_env` only): `0 / 61`
-- Definitions formalized (definition units): `0 / 134`
-- Equations proved (equation units): `0 / 403`
+- Definitions formalized (definition units): `2 / 134`
+- Equations proved (equation units): `3 / 403`
 - Connective prose reviewed (reviewed, not theorems): `0`
 
 
