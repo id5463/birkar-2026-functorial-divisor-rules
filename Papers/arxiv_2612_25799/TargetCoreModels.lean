@@ -101,7 +101,8 @@ theorem PolarisedMinimalMember.fibre_vol_mem {Obj Cls Div Z FIdx : Type*} [AddCo
     ∀ i ∈ m.generalFibres, m.volF i ∈ Ξ.Gamma :=
   h.2.2.2.2.1
 
-theorem PolarisedMinimalMember.vol_poly_eventually_eq {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div]
+theorem PolarisedMinimalMember.vol_poly_eventually_eq {Obj Cls Div Z FIdx : Type*}
+    [AddCommGroup Div]
     {G : GeometryTheory Obj Cls Div Z} {Ξ : NumericalData} {m : ModelData Obj Cls Div Z FIdx}
     (h : PolarisedMinimalMember G Ξ m) :
     ∃ ε : ℚ, 0 < ε ∧ ∀ t ∈ Set.Ioo 0 ε, m.volPoly.eval t = Ξ.sigma.eval t :=
@@ -249,6 +250,21 @@ theorem FamilyMemberPred.fibres_mem {Obj Base Cls Div Z GP FIdx : Type*}
     (h : FamilyMemberPred G Ξ fam) :
     ∀ s ∈ fam.geomPts, PolarisedMinimalMember G Ξ (fam.fibreModel s) :=
   h.2.2.2.2.1
+
+/-- Bundled family of `(d, Φ_c, Γ, σ)`-polarised minimal models `(X, B), A → S`
+carrying its `FamilyMemberPred` certificate. -/
+structure PolarisedFamily (Obj Base Cls Div Z GP FIdx : Type*)
+    [AddCommGroup Div] [Module ℚ Div]
+    (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData) where
+  family : FamilyData Obj Base Cls Div Z GP FIdx
+  member : FamilyMemberPred G Ξ family
+
+theorem PolarisedFamily.boundary_eq_base_smul {Obj Base Cls Div Z GP FIdx : Type*}
+    [AddCommGroup Div] [Module ℚ Div]
+    {G : GeometryTheory Obj Cls Div Z} {Ξ : NumericalData}
+    (pf : PolarisedFamily Obj Base Cls Div Z GP FIdx G Ξ) :
+    pf.family.B = Ξ.c • pf.family.M :=
+  pf.member.boundary_eq_smul
 
 /-- Raw isomorphism pullback data on boundary divisors and divisor classes. -/
 structure FamilyIsomorphism (Div Cls : Type*) where
@@ -526,7 +542,8 @@ theorem toyModelData_zero_dim_fibre_exists :
   exact Finset.mem_singleton.mpr rfl
 
 /-- Bundled polarised minimal model value in the concrete small model. -/
-noncomputable def toyPolarisedMinimalModel : PolarisedMinimalModel ℕ toyGeometryTheory sourceDataTwo where
+noncomputable def toyPolarisedMinimalModel :
+    PolarisedMinimalModel ℕ toyGeometryTheory sourceDataTwo where
   model := toyModelData
   member := toyModelData_member
   zero_fibre_conv := toyModelData_zero_dim_conv
@@ -606,6 +623,16 @@ theorem toyFamilyMember :
   · intro s _hs
     show (2 : ℚ) = 2
     rfl
+
+/-- Bundled `PolarisedFamily` value in the concrete small model. -/
+noncomputable def toyPolarisedFamily :
+    PolarisedFamily ℚ ℚ ℚ ℚ ℚ ℕ ℕ toyGeometryTheory sourceDataTwo where
+  family := toyFamilyData
+  member := toyFamilyMember
+
+theorem toyPolarisedFamily_boundary :
+    toyPolarisedFamily.family.B = sourceDataTwo.c • toyPolarisedFamily.family.M :=
+  toyPolarisedFamily.boundary_eq_base_smul
 
 /-- Identity isomorphism witness preserving `B` and `A` on `toyFamilyData`. -/
 noncomputable def toyFamilyIsomorphism : FamilyIsomorphism ℚ ℚ :=

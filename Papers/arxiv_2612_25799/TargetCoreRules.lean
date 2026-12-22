@@ -15,7 +15,8 @@ namespace TargetCore
 3. `K_X + B` is semi-ample, defining a contraction to `Ztarget`;
 4. `D` is ample over `Z` (`Ztarget`);
 5. `(X, B + t • D)` is slc for `0 < t ≪ 1` (`∃ ε > 0, ∀ t ∈ Ioo 0 ε, ...`). -/
-noncomputable def StableMinimalModelMember {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div] [Module ℚ Div]
+noncomputable def StableMinimalModelMember {Obj Cls Div Z FIdx : Type*}
+    [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (m : ModelData Obj Cls Div Z FIdx) : Prop :=
   G.IsProjConnectedSLC m.carrier m.B m.dimX ∧
     (∀ q ∈ m.Dcoeffs, 0 ≤ q) ∧
@@ -57,7 +58,8 @@ theorem StableMinimalModelMember.slc_small_t {Obj Cls Div Z FIdx : Type*}
 /-- `Ξ`-stable minimal model member conditions parameterized by the four numerical parameters
 `(d, Φ_{cPhi}, Γ, σ)` (lines 952–959). Separating `cPhi` from `cB` allows reusing the condition
 for both `Φ_c` and `Φ_{c'}` (line 1030). -/
-noncomputable def XiStableModelMemberFor {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div] [Module ℚ Div]
+noncomputable def XiStableModelMemberFor {Obj Cls Div Z FIdx : Type*}
+    [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (d : ℕ) (cPhi : ℚ) (Gamma : Finset ℚ)
     (sigma : Polynomial ℚ) (m : ModelData Obj Cls Div Z FIdx) : Prop :=
   StableMinimalModelMember G m ∧
@@ -68,7 +70,8 @@ noncomputable def XiStableModelMemberFor {Obj Cls Div Z FIdx : Type*} [AddCommGr
     (∃ ε : ℚ, 0 < ε ∧ ∀ t ∈ Set.Ioo 0 ε, m.volPoly.eval t = sigma.eval t)
 
 /-- A `Ξ`-stable minimal model for numerical data `Ξ = (d, Φ_c, Γ, σ)` (lines 948–959). -/
-noncomputable def XiStableMinimalModelMember {Obj Cls Div Z FIdx : Type*} [AddCommGroup Div] [Module ℚ Div]
+noncomputable def XiStableMinimalModelMember {Obj Cls Div Z FIdx : Type*}
+    [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ : NumericalData)
     (m : ModelData Obj Cls Div Z FIdx) : Prop :=
   XiStableModelMemberFor G Ξ.d Ξ.c Ξ.Gamma Ξ.sigma m
@@ -151,7 +154,8 @@ structure StableFamilyData (Obj Base Cls Div Z GP FIdx : Type*) where
 `M, N` relative Mumford divisors with `B = cB • M`, `D = cD • N`, `B, D` effective,
 `(X, B + t • D) → S` locally stable for every sufficiently small rational `t ≥ 0`
 (exactly `t ∈ Set.Ico 0 ε`), and every geometric fibre a `Ξ`-stable minimal model. -/
-noncomputable def SStableFamilyMem {Obj Base Cls Div Z GP FIdx : Type*} [AddCommGroup Div] [Module ℚ Div]
+noncomputable def SStableFamilyMem {Obj Base Cls Div Z GP FIdx : Type*}
+    [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (P : StableModuliData)
     (sf : StableFamilyData Obj Base Cls Div Z GP FIdx) : Prop :=
   (G.IsRelativeMumfordDiv sf.M ∧ sf.B = P.cB • sf.M) ∧
@@ -167,7 +171,8 @@ noncomputable def S_Xi_Mem {Obj Base Cls Div Z GP FIdx : Type*} [AddCommGroup Di
   SStableFamilyMem G (StableModuliData.ofNumericalData Ξ) sf
 
 /-- Membership predicate of `S_{Ξ'} := 𝔖_slc(d, Φ_{c'}, Γ', σ')` (lines 1026–1030). -/
-noncomputable def S_XiPrime_Mem {Obj Base Cls Div Z GP FIdx : Type*} [AddCommGroup Div] [Module ℚ Div]
+noncomputable def S_XiPrime_Mem {Obj Base Cls Div Z GP FIdx : Type*}
+    [AddCommGroup Div] [Module ℚ Div]
     (G : GeometryTheory Obj Cls Div Z) (Ξ' : TargetNumericalData)
     (sf : StableFamilyData Obj Base Cls Div Z GP FIdx) : Prop :=
   SStableFamilyMem G (S_XiPrime_ModuliData Ξ') sf
@@ -181,7 +186,8 @@ theorem S_XiPrime_Mem_iff {Obj Base Cls Div Z GP FIdx : Type*} [AddCommGroup Div
 /-- Parameters of the target stable family produced by a functorial divisor rule:
 the rule retains the source boundary `B = Ξ.c • M` (line 1065) while `D = c' • N` (line 1040)
 and geometric fibres satisfy the `S_{Ξ'}` conditions with `Φ_{c'}, Γ', σ'`. -/
-noncomputable def SRuleTargetModuli (Ξ : NumericalData) (Ξ' : TargetNumericalData) : StableModuliData where
+noncomputable def SRuleTargetModuli (Ξ : NumericalData) (Ξ' : TargetNumericalData) :
+    StableModuliData where
   d := Ξ'.d
   cPhi := Ξ'.cp
   cB := Ξ.c
@@ -306,7 +312,7 @@ theorem FunctorialDivisorRule.iso_trans
   have h2 : R.Dout fam'' = isoDivMap e₂ (R.Dout fam') := R.iso_invariant fam' fam'' e₂ hfam' he₂
   rw [h2, h1]
 
-/-- The output divisor is uniquely determined by `N_{\mathfrak R}` (since `D_{\mathfrak R} = c' N_{\mathfrak R}`). -/
+/-- The output divisor is uniquely determined by `N_R` (since `D_R = c' N_R`). -/
 theorem FunctorialDivisorRule.Dout_determined_by_Nout
     (R₁ R₂ : FunctorialDivisorRule G Ξ Ξ' Fam inF BaseMor Iso isoRel isoDivMap mkStable)
     (hN : ∀ fam, R₁.Nout fam = R₂.Nout fam) (fam : Fam) :
@@ -438,7 +444,8 @@ noncomputable def toyStableFamilyXiPrime : StableFamilyData ℚ ℚ ℚ ℚ ℚ 
   fibreModel := fun _ => toyModelData
 
 /-- Non-empty satisfiability witness for `S_{Ξ'}` (`S_XiPrime_Mem`, lines 1026–1030). -/
-theorem toy_S_XiPrime_Mem : S_XiPrime_Mem toyGeometryTheory targetDataRule toyStableFamilyXiPrime := by
+theorem toy_S_XiPrime_Mem :
+    S_XiPrime_Mem toyGeometryTheory targetDataRule toyStableFamilyXiPrime := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, ?_⟩
     · show ∃ n : ℕ, (2 : ℚ) = (n : ℚ)

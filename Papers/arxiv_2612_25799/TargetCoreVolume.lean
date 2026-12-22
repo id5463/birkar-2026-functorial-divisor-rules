@@ -178,7 +178,7 @@ theorem jetSigmaPolyAt_targetPoly {d : ℕ} {v r c t : ℚ} (hne : 1 + c * t ≠
     rw [div_pow, mul_pow]
   rw [hpow]
   have hpow_ne : (1 + c * t) ^ d ≠ 0 := pow_ne_zero d hne
-  field_simp [hne, hpow_ne] <;> ring
+  field_simp [hne, hpow_ne]
 
 /-- Left-to-right form of line 4381–4383 for CY `σ`:
 `(1 + c t)^d σ(r t / (1 + c t)) = r^d · σ(t)`. -/
@@ -214,7 +214,8 @@ theorem cy_jet_sigma_full_chain {d : ℕ} {v r c t : ℚ} (hne : 1 + c * t ≠ 0
       r ^ d * (targetPoly d v).eval t = (r ^ d * v) * t ^ d :=
   ⟨jetSigmaPolyAt_targetPoly_eq_rpow_mul hne, CY_rpow_mul_eval r d v t⟩
 
-/-- Construct CY target numerical data with `Γ' = gammaCYPrime r d Γ` and `σ' = r^d σ` (lines 4319–4325). -/
+/-- Construct CY target numerical data with `Γ' = gammaCYPrime r d Γ`
+and `σ' = r^d σ` (lines 4319–4325). -/
 noncomputable def targetDataOfCY (Ξ : NumericalData) (cp r : ℚ) (hcp : 0 < cp)
     (hratio : ∃ n : ℤ, 0 ≤ n ∧ Ξ.c / cp = (n : ℚ)) (hr : 0 < r) : TargetNumericalData where
   d := Ξ.d
@@ -265,6 +266,7 @@ theorem targetDataWithJetGamma_gamma_iff (Ξ : NumericalData) (cp : ℚ) (hcp : 
 theorem ratio_two_over_one :
     ∃ n : ℤ, 0 ≤ n ∧ sourceDataTwo.c / (1 : ℚ) = (n : ℚ) := by
   refine ⟨2, by norm_num, ?_⟩
+  rw [show sourceDataTwo.c = (2 : ℚ) from rfl]
   norm_num
 
 /-- Concrete non-empty CY-scaled target data built from `sourceDataTwo` with `r = 2`, `c' = 1`. -/
