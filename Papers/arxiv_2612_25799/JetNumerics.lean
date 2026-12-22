@@ -61,6 +61,17 @@ theorem mul_r_eq (d m : ℕ) : m * r d m = (d + 1) * c d m := by
     _ = c d m * (d + 1) := h.symm
     _ = (d + 1) * c d m := Nat.mul_comm _ _
 
+theorem r_d_zero (d : ℕ) : r d 0 = 1 := by
+  unfold r
+  rw [Nat.add_zero, Nat.choose_self]
+
+theorem c_d_zero (d : ℕ) : c d 0 = 0 := by
+  unfold c
+  rw [Nat.add_zero, Nat.choose_eq_zero_of_lt (show d < d + 1 by omega)]
+
+theorem q_d_zero (d : ℕ) : q d 0 = 1 := by
+  simp [q, r_d_zero, c_d_zero]
+
 /-- Hockey-stick sum `sum_{i=0}^{m-1} binom(d + i, d) = c_{d,m}` (paper line 4734). -/
 theorem sum_range_choose_eq_choose (d m : ℕ) :
     ∑ i ∈ Finset.range m, (d + i).choose d = (d + m).choose (d + 1) := by
@@ -89,7 +100,7 @@ theorem sum_Icc_one_sub_choose_eq_c (d m : ℕ) :
         (fun i => (d + (i - 1)).choose d), ih]
       change c d m + (d + ((m + 1) - 1)).choose d = c d (m + 1)
       have hs : m + 1 - 1 = m := by omega
-      rw [hs, Nat.add_comm]
+      rw [hs, Nat.add_comm (c d m) ((d + m).choose d)]
       exact r_add_c_eq_c_succ d m
 
 /-- Literal paper form `∑_{i=1}^m binom(d + i - 1, d) = c_{d,m}` at line 4734. -/
@@ -109,17 +120,6 @@ theorem r_one (m : ℕ) : r 1 m = m + 1 := by
 theorem r_two_eq (m : ℕ) : r 2 m = (m + 2).choose 2 := by
   unfold r
   rw [Nat.add_comm 2 m]
-
-theorem r_d_zero (d : ℕ) : r d 0 = 1 := by
-  unfold r
-  rw [Nat.add_zero, Nat.choose_self]
-
-theorem c_d_zero (d : ℕ) : c d 0 = 0 := by
-  unfold c
-  rw [Nat.add_zero, Nat.choose_eq_zero_of_lt (show d < d + 1 by omega)]
-
-theorem q_d_zero (d : ℕ) : q d 0 = 1 := by
-  simp [q, r_d_zero, c_d_zero]
 
 theorem c_one_eq_choose_two (m : ℕ) : c 1 m = (m + 1).choose 2 := by
   have h1 : 1 + m = m + 1 := by omega
