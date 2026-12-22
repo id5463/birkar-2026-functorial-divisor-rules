@@ -52,9 +52,9 @@ status:
 paper_metrics:
   theorems_proved: 0
   theorems_total: 61
-  definitions_formalized: 0
+  definitions_formalized: 2
   definition_units_total: 134
-  equations_proved: 0
+  equations_proved: 3
   equation_units_total: 403
   prose_connective_reviewed: 0
   body_lines_partitioned: 7318
