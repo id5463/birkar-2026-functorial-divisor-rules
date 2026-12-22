@@ -1,6 +1,7 @@
 module
 public import Mathlib
 public import TauCeti.RingTheory.FittingIdeal.Determinant
+public import Papers.arxiv_2612_25799.CokernelAlgebraFitting
 
 @[expose] public section
 
@@ -234,7 +235,7 @@ theorem localRing_fittingIdeal_coker_eq_top_iff_bijective_mulVec [IsLocalRing R]
 /-- Over a field, `det A ≠ 0` iff `A.mulVec` is bijective. -/
 theorem field_det_ne_zero_iff_bijective_mulVec {K : Type*} [Field K] (A : Matrix ι ι K) :
     A.det ≠ 0 ↔ Function.Bijective A.mulVec := by
-  have hunit : IsUnit A.det ↔ A.det ≠ 0 := isUnit_iff_ne_zero
+  have hunit : IsUnit A.det ↔ A.det ≠ 0 := isUnit_iff_ne_zero_in_field A.det
   rw [← hunit]
   exact isUnit_det_iff_bijective_mulVec A
 

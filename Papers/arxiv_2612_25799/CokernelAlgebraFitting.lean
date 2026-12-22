@@ -165,5 +165,40 @@ theorem det_mem_annihilator_coker (A : Matrix ι ι R) (c : R) (hc : c ∈ Ideal
 
 end FittingDet
 
+section ScalarInvariance
+
+variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Unit criterion over a field proved directly from inverses and units. -/
+theorem isUnit_iff_ne_zero_in_field {K : Type*} [Field K] (a : K) : IsUnit a ↔ a ≠ 0 := by
+  constructor
+  · intro h ha
+    obtain ⟨b, hb⟩ := isUnit_iff_exists_inv.1 h
+    rw [ha, zero_mul] at hb
+    exact zero_ne_one hb
+  · intro ha
+    refine ⟨⟨a, a⁻¹, mul_inv_cancel₀ ha, ?_⟩, rfl⟩
+    rw [mul_comm]
+    exact mul_inv_cancel₀ ha
+
+/-- Multiplying a matrix by a unit scales its determinant by an explicit unit (`c_f ^ r` factor). -/
+theorem det_smul_eq_unit_mul (A : Matrix ι ι R) (c : R) (hc : IsUnit c) :
+    ∃ u : Rˣ, (c • A).det = (u : R) * A.det := by
+  refine ⟨((IsUnit.pow (Fintype.card ι) hc).unit), ?_⟩
+  rw [Matrix.det_smul, IsUnit.unit_spec]
+
+/-- Multiplying a matrix by a unit scalar does not change its determinant ideal. -/
+theorem span_det_smul_unit_eq (A : Matrix ι ι R) (c : R) (hc : IsUnit c) :
+    Ideal.span {(c • A).det} = Ideal.span {A.det} := by
+  rw [Matrix.det_smul]
+  exact Ideal.span_singleton_mul_left_unit (IsUnit.pow (Fintype.card ι) hc) A.det
+
+/-- Over a field, multiplying by a nonzero scalar does not change the determinant ideal (`constr:1986`). -/
+theorem span_det_smul_ne_zero_field_eq {K : Type*} [Field K] (A : Matrix ι ι K) (c : K)
+    (hc : c ≠ 0) : Ideal.span {(c • A).det} = Ideal.span {A.det} :=
+  span_det_smul_unit_eq A c ((isUnit_iff_ne_zero_in_field c).2 hc)
+
+end ScalarInvariance
+
 end CokernelAlgebra
 end Papers.arxiv_2612_25799
