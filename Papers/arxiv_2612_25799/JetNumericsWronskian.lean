@@ -23,7 +23,7 @@ theorem fin_val_le_of_strictMono {m : ℕ} {a : Fin (m + 1) → ℕ} (ha : Stric
         have hk' : k < m + 1 := by omega
         have h1 := ih hk'
         have hlt : (⟨k, hk'⟩ : Fin (m + 1)) < ⟨k + 1, hk⟩ := by
-          show k < k + 1
+          change k < k + 1
           omega
         have h2 : a ⟨k, hk'⟩ < a ⟨k + 1, hk⟩ := ha hlt
         omega
@@ -155,7 +155,7 @@ theorem det_descMat {K : Type*} [Field K] {n : ℕ} (v : Fin n → K) :
   have h := Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde v
     (fun j : Fin n => _root_.descPochhammer K (j : ℕ)) hdeg hmonic
   have hT : Matrix.of (fun i j : Fin n => (_root_.descPochhammer K (j : ℕ)).eval (v i)) =
-      (descMat v)ᵀ := by
+      Matrix.transpose (descMat v) := by
     ext i j
     simp only [Matrix.of_apply, Matrix.transpose_apply, descMat,
       descPochhammer_eval_eq_descFact]
@@ -175,7 +175,8 @@ theorem injective_cast_strictMono {K : Type*} [Field K] [CharZero K] {n : ℕ} {
     (ha : StrictMono a) : Function.Injective (fun j : Fin n => ((a j : ℕ) : K)) := by
   intro i j hij
   apply ha.injective
-  exact_mod_cast hij
+  have h : ((a i : ℕ) : K) = ((a j : ℕ) : K) := hij
+  exact Nat.cast_inj.mp h
 
 theorem det_descMat_ne_zero_of_strictMono {K : Type*} [Field K] [CharZero K] {n : ℕ}
     {a : Fin n → ℕ} (ha : StrictMono a) :
@@ -216,7 +217,7 @@ theorem prod_inv_factorial_ne_zero {K : Type*} [Field K] [CharZero K] (n : ℕ) 
     (∏ i : Fin n, (((i : ℕ).factorial : K)⁻¹)) ≠ 0 := by
   rw [Finset.prod_ne_zero_iff]
   intro i _
-  exact inv_ne_zero (by simp)
+  exact inv_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (i : ℕ)))
 
 /-- Characteristic-zero Wronskian nonvanishing for `det (binom(a_j, i))` when `a` is strictly increasing
 (paper lines 6815–6834). -/
@@ -267,15 +268,15 @@ theorem det_invFact_scaleRows_ne_zero_iff {K : Type*} [Field K] [CharZero K] {n 
     (scaleRows (fun i : Fin n => (((i : ℕ).factorial : K)⁻¹)) M).det ≠ 0 ↔ M.det ≠ 0 := by
   apply det_scaleRows_ne_zero_iff
   intro i
-  exact inv_ne_zero (by simp)
+  exact inv_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (i : ℕ)))
 
 /-- Classical Wronskian matrix `(d^i f_j / dz^i)(z)` (paper lines 6839–6840). -/
-def wronskianMat {K : Type*} [CommRing K] {n : ℕ} (f : Fin n → Polynomial K) (z : K) :
+noncomputable def wronskianMat {K : Type*} [CommRing K] {n : ℕ} (f : Fin n → Polynomial K) (z : K) :
     Matrix (Fin n) (Fin n) K :=
   Matrix.of fun i j => ((Polynomial.derivative^[i.val]) (f j)).eval z
 
 /-- Jet evaluation matrix `(1/i!) (d^i f_j / dz^i)` (paper lines 6794–6804). -/
-def jetMat {K : Type*} [Field K] {n : ℕ} (f : Fin n → Polynomial K) (z : K) :
+noncomputable def jetMat {K : Type*} [Field K] {n : ℕ} (f : Fin n → Polynomial K) (z : K) :
     Matrix (Fin n) (Fin n) K :=
   scaleRows (fun i : Fin n => (((i : ℕ).factorial : K)⁻¹)) (wronskianMat f z)
 
@@ -293,7 +294,8 @@ theorem factorial_mul_taylor_coeff {K : Type*} [Field K] (f : Polynomial K) (z :
   have hfun := congrFun (Polynomial.factorial_smul_hasseDeriv (R := K) i) f
   simp only [LinearMap.smul_apply] at hfun
   have h2 := congrArg (fun p : Polynomial K => Polynomial.eval z p) hfun
-  simp only [Polynomial.eval_smul, nsmul_eq_mul] at h2
+  simp only [Polynomial.eval_smul] at h2
+  simp only [nsmul_eq_mul] at h2
   exact h2
 
 /-- Taylor coefficient `(f.taylor z).coeff i = (i!)⁻¹ * (d^i f)(z)` in a field. -/
@@ -301,8 +303,8 @@ theorem taylor_coeff_eq_inv_factorial_mul_deriv {K : Type*} [Field K] (f : Polyn
     (i : ℕ) :
     (Polynomial.taylor z f).coeff i =
       ((i.factorial : K)⁻¹) * ((Polynomial.derivative^[i]) f).eval z := by
-  have hfact : (i.factorial : K) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero i
+  have hfact : (i.factorial : K) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero i)
   have h := factorial_mul_taylor_coeff f z i
   rw [← h]
   exact (inv_mul_cancel_left₀ hfact _).symm
