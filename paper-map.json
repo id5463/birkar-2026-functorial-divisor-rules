@@ -45,7 +45,11 @@
     "tracked_item_count": 82,
     "label_count_in_items": 57,
     "unmapped_count": 82,
-    "items_sha256": "a7efe0be014f2f6aed342da3c2d8be58fa088e961bf4a9f67346eb9af3584403"
+    "items_sha256": "a7efe0be014f2f6aed342da3c2d8be58fa088e961bf4a9f67346eb9af3584403",
+    "source_items_sha256": "0ff790441e44825223f04cfa686682e899f1ae400740cb53a1d08f74287fc1f7",
+    "in_progress_count": 0,
+    "proved_count": 0,
+    "prose_block_count": 5
   },
   "items": [
     {
@@ -1195,6 +1199,58 @@
       "worker": null,
       "cloud_run_url": null,
       "axiom_footprint": null
+    }
+  ],
+  "prose_blocks": [
+    {
+      "id": "prose:362-366",
+      "title": "Jet coefficient ranks r_{d,m} and c_{d,m}",
+      "start_line": 362,
+      "end_line": 366,
+      "status": "unmapped",
+      "lean_declarations": [],
+      "worker": null,
+      "cloud_run_url": null
+    },
+    {
+      "id": "prose:735-780",
+      "title": "Phi_c and polarised minimal models F_slc(d, Phi_c, Gamma, sigma); K+B numerically trivial volume",
+      "start_line": 735,
+      "end_line": 780,
+      "status": "unmapped",
+      "lean_declarations": [],
+      "worker": null,
+      "cloud_run_url": null
+    },
+    {
+      "id": "prose:785-838",
+      "title": "Families of polarised minimal models and moduli subfunctors",
+      "start_line": 785,
+      "end_line": 838,
+      "status": "unmapped",
+      "lean_declarations": [],
+      "worker": null,
+      "cloud_run_url": null
+    },
+    {
+      "id": "prose:938-981",
+      "title": "Stable minimal models, Xi-stable minimal models and S_slc(Xi)",
+      "start_line": 938,
+      "end_line": 981,
+      "status": "unmapped",
+      "lean_declarations": [],
+      "worker": null,
+      "cloud_run_url": null
+    },
+    {
+      "id": "prose:1000-1068",
+      "title": "Target data Xi_prime (c/c_prime in Z>=0), S_{Xi_prime} and functorial divisor rules",
+      "start_line": 1000,
+      "end_line": 1068,
+      "status": "unmapped",
+      "lean_declarations": [],
+      "worker": null,
+      "cloud_run_url": null
     }
   ]
 }
