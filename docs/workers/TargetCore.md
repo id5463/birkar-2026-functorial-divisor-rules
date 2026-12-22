@@ -1,0 +1,282 @@
+# Worker TargetCore 报告（原稿行 735–1068 prose 结构与体积多项式变换）
+
+- **作者角色**：Worker TargetCore（独立于 paper-owner 与其他 worker 的章节证明 worker）。
+- **PR**：https://github.com/id5463/birkar-2026-functorial-divisor-rules/pull/5 （分支 `worker/target-core` → `main`，未自行 merge）。
+- **代码阶段绿色 head SHA**：`cd9405b399ba4d32bfa069b7dc5c0056422fd336`（对应云端绿色 run：https://github.com/id5463/birkar-2026-functorial-divisor-rules/actions/runs/50993217651）。
+- **许可与公理合规**：本仓库原创代码 MITNC-1.0；未复制任何 `.tex`、`.pdf` 或 `.source/` 文件；未使用外部 megatheorem；未自定义公理；零占位证明、零 `native_decide`。所有定理仅依赖标准公理 `propext, Classical.choice, Quot.sound`（由 CI 严格 `axiom-audit` 验证）。
+- **文件改动范围**：仅新增 `Papers/arxiv_2612_25799/TargetCoreData.lean`、`TargetCoreVolume.lean`、`TargetCoreModels.lean`、`TargetCoreRules.lean` 以及本报告 `docs/workers/TargetCore.md`；未修改任何禁止文件（`paper-map.json`、`proof-manifest.json` 等均由 paper-owner 统一处理）。
+
+## 1. 接口化方法与非 `True` 保证
+
+- 尚未形式化的外部几何概念（projective connected slc、slc pair、semi-ample contraction、Mumford class / `MCl`、ample over `Z`、relative Mumford divisor、局部稳定、`Q`-Cartier、lc/klt、effective、divisorial pullback）全部集中在 `GeometryTheory` 的 **14 个真实 `Prop` 谓词字段 + 1 个逻辑蕴含字段 `lc_of_klt`** 中，外加 `ModelData` / `FamilyData` / `StableFamilyData` 中的真实类型数据。
+- 所有代数条件均用 Lean/Mathlib 真实运算与谓词表达：
+  - 边界系数属于 `Φ_c`：`∀ q ∈ Bcoeffs, q ∈ coeffSet Ξ.c`（真实 `Set ℚ` 子集成员）；
+  - `c′ > 0`：`0 < cp`；`c / c′ ∈ ℤ_{≥0}`：`∃ n : ℤ, 0 ≤ n ∧ c / cp = (n : ℚ)`，并证明其与 `c ∈ coeffSet cp` 在 `0 < cp` 下充要等价；
+  - `Γ ⊂ ℚ_{>0}` 有限：`Gamma : Finset ℚ` + `∀ v ∈ Gamma, 0 < v`；
+  - `B = c • M`、`D = c′ • N`：`[AddCommGroup Div] [Module ℚ Div]` 下的真实等式；
+  - `0 < t ≪ 1`：`∃ ε : ℚ, 0 < ε ∧ ∀ t ∈ Set.Ioo 0 ε, ...`；
+  - “每个充分小有理 `t ≥ 0`”（行 970–971）：`∃ ε : ℚ, 0 < ε ∧ ∀ t ∈ Set.Ico 0 ε, ...`（精确使用 `Ico` 包含 `t = 0`）；
+  - `K_X + B ≡ 0` 的模型特例：真实等式 `m.KX + m.B = 0`。
+- **可满足性见证（每个文件均有非空参数实例）**：`GeometryTheory` 的具体实例 `toyGeometryTheory` 取载体 `ℚ`，谓词为真实非平凡数学谓词（区间不等式、自然数整数表示 `∃ n : ℕ, q = n`、严格正性、等式 `b′ = b`），并用 `toyLC_not_everywhere_true`、`toyKlt_not_everywhere_true` 显式证明谓词并非恒真。每个文件都有完整结构值的实例与成员证明（见下表实例定理）。
+
+## 2. `prose_blocks` 与环境项覆盖对照（诚实区分完整/部分覆盖）
+
+| paper-map id | 行范围 | 对应 Lean 定义/定理（完整命名空间 `Papers.arxiv_2612_25799.TargetCore.*`） | 覆盖状态与诚实说明 |
+|---|---|---|---|
+| `prose:735-780` | 735–780 | `NumericalData`；`coeffSet` 代数引理；`GeometryTheory`、`ModelData`、`PolarisedMinimalMember`、`ZeroDimFibreConvention`、`PolarisedMinimalModel` 及 7 个成员/约定投影定理；CY 体积定理 `cy_sigma_eq_poly_of_small_t`、`cy_sigma_natDegree`、`cy_sigma_eval_pos`、`sigma_eq_targetPoly_of_CY`、`sigma_eval_eventually_of_CY`、`volGlobal_eq_of_volPoly_eq`、`cy_vol_mem_Gamma_and_sigma`；非空小模型 `toyModelData_member`、`toyPolarisedMinimalModel`、`toyModelCY_member`、`toy_CY_volume_conclusions` | **类型/成员谓词/代数与数值部分完整形式化**（接口化外部几何谓词 + 已证代数、体积多项式与 CY 推论，含非平凡可满足性见证）。若按“整段论文数学论断包含外部 slc/Mumford 几何理论本身”的严格口径，外部几何谓词是接口参数而非从代数几何基础推出，故建议标为 `in_progress`（接口化定义 + 已证代数/成员部分；外部几何为接口参数而非从代数几何基础推出）。 |
+| `prose:785-838` | 785–838 | `FamilyData`、`FamilyMemberPred`（及 `boundary_eq_smul`、`fibres_mem`）、`FamilyIsomorphism`、`FamilyIsoPreserving`、`FamilyIsomorphism.id`/`comp` 及 `familyIsoPreserving_id`/`comp`、`Subfunctor`（含 `pullback_mem`、`iter_pullback_mem`）、`subfunctorInter`（及 `subfunctorInter_mem_iff`）、`LCFamilyMem`、`KltFamilyMem`、`KltFamilyMem.toLC`、`subfunctorLC`、`subfunctorKlt`（及 `*_mem_iff`）、非空实例 `toyFamilyMember`、`toyFamilyIsoPreserving`、`toyLCSubfunctor_mem`、`toyKltSubfunctor_mem`、`toyInterSubfunctor_mem` | **部分覆盖（接口化）**。行 785–805 族数据/成员谓词、行 805 同构保持条件、行 818–824 子函子定义与拉回封闭、行 831–837 `lc`/`klt` 子函子定义与 `klt → lc` 均已建立并有小模型见证。**未覆盖**：行 806–816 在整个约化局部 Noether 概形范畴 `Sch^{red,ln}_k` 上的完整反变函子范畴论构造与所有态射自然性、行 825–829 `𝔉^{gpd}` 完整群胚（groupoid）定义、行 841–859 的 étale sheafification/stackification（属于额外段落；相关环境 `lem:862` `lem-etale-sheafification-coarse` 未证、保持 `unmapped`）。 |
+| `prose:938-981` | 938–981 | `StableMinimalModelMember`（及 5 个投影定理）、`XiStableModelMemberFor`、`XiStableMinimalModelMember`（及 `XiStableMinimalModelMember_eq_for`、单调性 `XiStableModelMemberFor_of_coeffSet_subset`、`..._of_nat_mul`）、`StableModuliData`（及 `.ofNumericalData`）、`StableFamilyData`、`SStableFamilyMem`、`S_Xi_Mem`；非空实例 `toy_stable_minimal_member`、`toy_xi_stable_minimal_member`、`toyStableFamilyXi`、`toy_S_Xi_Mem` | **部分覆盖（成员/结构条件完整接口化，模空间存在性未证）**。行 938–979 稳定极小模型、`Ξ`-稳定极小模型与 `𝔖_slc(Ξ)` 族成员条件（含精确 `Set.Ico 0 ε` 小非负有理 `t`）已形式化并有非空实例证明。行 980–981 引用外部文献 Birkar-Moduli Theorem 1.14 的“存在射影粗模空间 `M_slc(Ξ)`”属于外部文献定理，本轮未证明、未用 megatheorem，保持未覆盖。 |
+| `prose:1000-1068` | 1000–1068 | `TargetNumericalData`、`div_int_iff_mem_coeffSet`、`TargetNumericalData.coeffSet_subset`、`S_XiPrime_ModuliData`、`S_XiPrime_Mem`（及 `S_XiPrime_Mem_iff`）、`SRuleTargetModuli`、`FunctorialDivisorRule`（含 `Nout`、由 `Dout = Ξ′.cp • Nout` 自动满足的 `D = c′N`、有效性、`S_{Ξ′}` 目标成员、`iso_invariant`、`baseChange` 等字段）及规则定理 `Dout_eq`、`target_mem`、`iso_invariant`、`baseChange`、`baseChange_twice`、`baseChange_comp`、`iso_trans`、`Dout_determined_by_Nout`；非空实例 `targetDataZeroOverOne`、`targetDataRatioSix`、`targetDataRule`、`toy_S_XiPrime_Mem`、`toyFunctorialDivisorRule`、`toyRule_applied_target_mem`、`toyRule_baseChange_at_toyFamily` | **结构/规则条件完整接口化（非空实例已证）；自然变换推论未包含在本块**。行 1012–1068 的目标数据约束、`S_{Ξ′}` 成员条件、输出除子 `D_R = c′ N_R ≥ 0`、条件 (1)(2)(3) 及派生复合/传递性质均已真实证明并有小模型见证。紧随其后的环境 `prop:1070`（`prop-rule-natural-transformation`，行 1070–1092）不在本 prose 块内，本轮**未证**、保持 `unmapped`。 |
+| `prose:362-366`（补充关联块，非本任务四个主块之一） | 362–366 | `rJet`、`cJet`（及 `rJet_pos`、`cJet_nonneg`） | **部分覆盖（仅数值定义）**。行 364–365 的二项式系数 `r_{d,m} = C(d+m, d)` 与 `c_{d,m} = C(d+m, d+1)` 的 ℚ 数值已精确定义并证明正值/非负性。行 367–378 的射影丛秩 `h^0(X,A)`、`m`-jet 稳定性定义、`R_m(X,A)` 射影除子与线丛行列式解释未形式化，保持 `in_progress`/`unmapped`（由 paper-owner 决定）。 |
+| `thm:380`（`thm-intro-jets`） | 380–421（聚焦 399–405，参数定义 362–366） | `rJet`、`cJet`（及 `rJet_pos`、`cJet_nonneg`）、`jetSigmaPolyAt`（及 `jetSigmaPolyAt_eq`）、`jet_denom_pos`、`jet_denom_ne_zero`、`jetSigmaPolyAt_c_zero`、`jetSigmaPolyAt_t_zero`、`jetSigmaPolyAt_targetPoly`、`jetSigmaPolyAt_targetPoly_eq_rpow_mul` | **部分覆盖（仅数值/多项式取值子部分）**。定义了行 399–405 的逐点取值函数 `jetSigmaPolyAt d σ r c t = (1 + c t)^d σ(r t/(1+c t))`，证明了 `c = 0`、`t = 0`、CY 型 `σ` 化简与 `t ≥ 0` 分母非零。**未证**：对一般 `deg σ ≤ d` 的 `σ` 证明 `σ′` 是多项式（`σ′ ∈ ℚ[t]` 整体恒等式）、射影 `m`-jet 稳定条件、除子 `R_m(X,A)` 的构造与有效性、`R_m ~ r_{d,m}A + c_{d,m}K_X`、局部闭/开子函子 (1) 与 jet 规则 (2) 的整体函子存在性、`Cl(X)[r_{d,m}]` 可重构性论断 (3) 与粗模空间拟有限/紧化论断 (4)。**绝不能标 `proved`**。 |
+| `thm:4043`（`thm-jet-rules-moduli`） | 4043–4108（聚焦 4082–4085） | `gammaJetPrime`、`mem_gammaJetPrime`、`mem_gammaJetPrime_iff`、`gammaJetPrime_pos_of_mem`、`gammaJetPrime_all_pos`、`gammaJetPrime_mem_Ioi`、`targetDataWithJetGamma`、`targetDataWithJetGamma_gamma_iff`、`targetDataJetScaled`（及 `..._gamma_mem`）、`jetSigmaPolyAt` 系列 | **部分覆盖（仅 `Γ′` 有限集与 `σ′` 逐点公式子部分）**。完整证明了行 4082 的 `Γ′ = {r_{d,m}^e v \| v ∈ Γ, 0 ≤ e ≤ d}` 集合构造、成员充要刻画、元素正性以及 `TargetNumericalData` 的非空组装；行 4084–4085 的 `σ′` 以 `jetSigmaPolyAt` 精确定义并证明基本缩放性质。**未证**：`c′` 的具体选取及 `c/c′ ∈ ℤ_{≥0}` 构造、一般 `σ` 的 `σ′` 多项式性证明、定理整体 `𝔯_m` 函子规则存在性与其余各条 (1)–(5)（含粗模空间态射 `ρ_m` 等）。**绝不能标 `proved`**。 |
+| `prop:4294`（`prop-cy-jet-moduli`） | 4294–4344（聚焦 4323–4325、4375、4381–4383） | `gammaCYPrime`、`mem_gammaCYPrime`、`gammaCYPrime_pos_of_mem`、`gammaCYPrime_all_pos`、`sigmaCYPrime`、`eval_sigmaCYPrime`、`sigmaCYPrime_targetPoly`、`targetDataOfCY`（及 `targetDataOfCY_gamma_iff`、`targetDataOfCY_sigma_eval`）、`targetPoly_C_scale`、`targetPoly_scale_eval`、`CY_rpow_mul_eval`、`jetSigmaPolyAt_targetPoly`、`jetSigmaPolyAt_targetPoly_eq_rpow_mul`、`jetSigmaPolyAt_jet_targetPoly`（及 `_of_nonneg`、`_eq_rpow_mul`）、`cy_jet_sigma_full_chain`、`targetDataCYScaled`（及 `targetDataCYScaled_sigma_eval`） | **部分覆盖（数值与多项式变换公式已完整证明，命题几何结论未证）**。在 `1 + c_{d,m}t ≠ 0` 下完整证明了 `σ′(t) = (1+c_{d,m}t)^d σ(r_{d,m}t/(1+c_{d,m}t)) = r_{d,m}^d σ(t)`（CY 情形）以及多项式恒等式 `sigmaCYPrime = r^d σ`，并完整证明 `Γ′ = {r_{d,m}^d v}` 的成员刻画与正性。**未证**：命题前提中的 CY/常收缩几何推导（Kawamata–Viehweg 消失、局部自由性等文献论证）、整体函子规则存在性、以及 `(2)` 拟有限性 `(quasi-finite)` 与 `(3)` 可重构性 / 单射性（行 4328–4342）。**绝不能标 `proved`**。 |
+
+### schema 2.0.0 `units` 分区对应明细（合并 `origin/main` 后补充）
+
+- 注意：任务下达时 `main` 为 schema v1（`prose_blocks` 含 `prose:735-780` 等 4 个 id）；当前 `origin/main` 已升级到 `schema_version: 2.0.0`（`paper-map.json` 改用 `units` 全正文不相交行分区，`prose_blocks` 字段已迁移为逐段 `prose_block:<行>` / `display_block:<行>` unit）。本 worker 严格遵守文件所有权，**未修改 `paper-map.json`、`inventory-summary.json`、`proof-manifest.json`、`README.md`、`docs/NEXT.md`、`docs/SourceMap.md`、`formalization.yaml`**。
+- 依最新 `AGENTS.md` 与 `scripts/source_partition.py` `validate_units_policy`：`theorem_env` 只能取 `unmapped`/`in_progress`/`proved`；`content_kind = definition` 的单位可取 `formalized`（需映射到真实 `def`/`structure` 而非 axiom，并附 `lean_declarations` 与 `cloud_run_url`）；`status = proved` 仅允许 `theorem_env`/`equation` 且需非作者 `reviewer` 与 `review_note`。
+- 下表按原任务四个 prose 范围列出所有相交的 schema-v2 unit id，供 paper-owner 合并时逐一核对：
+
+| 原 v1 标签 / 范围 | schema-v2 相交 unit id（按 content_kind 分组） | 建议处理口径（由 paper-owner 审核决定） |
+|---|---|---|
+| `prose:735-780`（行 735–780） | equation（6 个）: `display_block:735[735-738]`、`display_block:740[740-742]`、`display_block:752[752-754]`、`display_block:757[757-760]`、`display_block:768[768-770]`、`display_block:775[775-778]`<br>definition（2 个）: `prose_block:739[739-739]`、`prose_block:743[743-751]`<br>prose_unreviewed（6 个）: `prose_block:755[755-756]`、`prose_block:761[761-765]`、`prose_block:766[766-767]`、`prose_block:771[771-772]`、`prose_block:773[773-774]`、`prose_block:779[779-781]` | 定义性内容对应 `NumericalData` / `GeometryTheory` / `ModelData` / `PolarisedMinimalMember` 等真实 `structure`/`def`（接口化外部几何）；建议整体先标 `in_progress`（混合了 equation 与 prose_unreviewed 单位）；对纯 `definition` 单位 paper-owner 审核接口定义充分后可按 schema-v2 规则改 `formalized`。 |
+| `prose:785-838`（行 785–838） | definition（4 个）: `prose_block:785[785-785]`、`prose_block:789[789-804]`、`prose_block:805[805-807]`、`prose_block:818[818-818]`<br>equation（4 个）: `display_block:786[786-788]`、`display_block:808[808-812]`、`display_block:819[819-821]`、`display_block:832[832-836]`<br>prose_unreviewed（4 个）: `prose_block:813[813-817]`、`prose_block:822[822-830]`、`prose_block:831[831-831]`、`prose_block:837[837-839]` | 族与同构/子函子/lc/klt 定义对应 `FamilyData` / `FamilyMemberPred` / `PolarisedFamily` / `FamilyIsomorphism` / `FamilyIsoPreserving` / `Subfunctor` 等；含未覆盖的范畴论/sheafification 段落（行 841 起不在范围内，但行 806–816 范畴论与行 825–829 群胚未完整覆盖），建议标 `in_progress`（部分定义单位可经审核后单独处理）。 |
+| `prose:938-981`（行 938–981） | definition（6 个）: `prose_block:934[934-947]`、`prose_block:948[948-948]`、`prose_block:952[952-960]`、`prose_block:961[961-961]`、`prose_block:965[965-977]`、`prose_block:978[978-986]`<br>equation（2 个）: `display_block:949[949-951]`、`display_block:962[962-964]` | `prose_block:934`、`prose_block:948`、`prose_block:952`、`prose_block:961`、`prose_block:965` 的成员与族定义已建立；`prose_block:978` 跨至行 986 含行 980–981 外部粗模空间存在性（未证）——`prose_block:978` 切勿标 `formalized`/`proved`，建议 `in_progress` 或仅保留部分 `lean_declarations` 并说明外部定理未覆盖。 |
+| `prose:1000-1068`（行 1000–1068） | prose_unreviewed（12 个）: `prose_block:1000[1000-1001]`、`prose_block:1005[1005-1005]`、`prose_block:1009[1009-1011]`、`prose_block:1012[1012-1012]`、`prose_block:1017[1017-1017]`、`prose_block:1021[1021-1021]`、`prose_block:1026[1026-1026]`、`prose_block:1038[1038-1038]`、`prose_block:1042[1042-1044]`、`prose_block:1048[1048-1051]`、`prose_block:1057[1057-1064]`、`prose_block:1065[1065-1069]`<br>equation（9 个）: `display_block:1002[1002-1004]`、`display_block:1006[1006-1008]`、`display_block:1013[1013-1016]`、`display_block:1018[1018-1020]`、`display_block:1022[1022-1025]`、`display_block:1035[1035-1037]`、`display_block:1039[1039-1041]`、`display_block:1045[1045-1047]`、`display_block:1052[1052-1056]`<br>definition（2 个）: `display_block:1027[1027-1032]`、`prose_block:1033[1033-1034]` | `TargetNumericalData`、`S_XiPrime_Mem`、`FunctorialDivisorRule` 等已建立并有非空实例；`content_kind = equation` 单位（如行 1040 公式）若标 `proved` 需非作者 reviewer 审核；纯 `definition` 单位可由 paper-owner 审核后考虑 `formalized`，混合部分建议 `in_progress`。 |
+| 补充 `prose:362-366`（行 362–366） | definition（2 个）: `prose_block:362[362-362]`、`display_block:363[363-366]` | `prose_block:362`（行 362 引导句 `Put`）与 `display_block:363`（行 363–366 `r_{d,m}`、`c_{d,m}` 公式）：`rJet`/`cJet` 已给 ℚ 数值定义；`display_block:363` 为 `content_kind=definition`（r/c 二项式系数公式本身已在 `rJet`/`cJet` 定义中精确给出，若 paper-owner 审核 `rJet`/`cJet` 为该公式精确形式可标 `formalized`，其余行 367+ 几何内容不在本块内）。 |
+
+### 建议 paper-owner 的 `paper-map.json` 状态同步口径
+
+- 本 worker 未修改 `paper-map.json`、`inventory-summary.json` 或 `proof-manifest.json`（按分工由 paper-owner 统一更新）。
+- 对 prose 单位（v1 `prose:*` 标签 / schema-v2 `prose_block:*` 与 `display_block:*` 单位）：接口化定义与部分成员定理已存在，对应 `in_progress` 或经 paper-owner 审核后的定义单位 `formalized`（仅限 `content_kind=definition` 且映射到真实 `def`/`structure`、非公理），并填入下表相关 `lean_declarations` 与绿色云端 run URL；`thm:380`、`thm:4043`、`prop:4294` 均只完成了数值/多项式子部分，建议设为 `in_progress`（**不要设为 `proved`**），`lem:862`、`prop:1070` 保持 `unmapped`。
+
+## 3. 新增 `structure` / `def` / `theorem` 完整全名清单（按文件分组）
+
+### `TargetCoreData.lean`（模块 `Papers.arxiv_2612_25799.TargetCoreData`）
+
+| 完整全名 | 种类 | 一句话说明 | 对应位置/块 |
+|---|---|---|---|
+| `Papers.arxiv_2612_25799.TargetCore.NumericalData` | `structure` | 源数值数据 Ξ = (d, Φ_c, Γ, σ)：d > 0、c ≥ 0、有限正有理数集 Γ、多项式 σ 且 natDegree σ ≤ d（行 734–738、771、948–950）。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.TargetNumericalData` | `structure` | 目标数值数据 Ξ′ = (d, Φ_{c′}, Γ′, σ′)：源 c ≥ 0、目标 cp = c′ > 0、c/cp ∈ ℤ_{≥0}、有限正有理数集 Gamma′ 与目标多项式 sigma′（行 1018–1024）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.targetPoly_natDegree_le` | `theorem` | 证明 deg(v·t^d) ≤ d（复用 Polynomial.natDegree_C_mul_X_pow_le，对应行 771）。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.targetPoly_natDegree_eq` | `theorem` | 证明 v ≠ 0 时 deg(v·t^d) = d。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.mem_coeffSet_self` | `theorem` | 证明 c ∈ Φ_c = coeffSet c（取 n = 1）。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.zero_le_of_mem_coeffSet` | `theorem` | 证明当 c ≥ 0 时，q ∈ coeffSet c 蕴含 q ≥ 0。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.coeffSet_add_mem` | `theorem` | Φ_c 对加法封闭（包装 Basic.add_mem_coeffSet）。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.coeffSet_subset_of_nat_mul` | `theorem` | 证明若 c = m·cp（m : ℕ），则 coeffSet c ⊆ coeffSet cp（见证数 k·m）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.div_int_iff_mem_coeffSet` | `theorem` | 核心充要条件：0 < cp 时，c/cp ∈ ℤ_{≥0} ↔ c ∈ coeffSet cp（双向显式证明，处理 Int/Nat cast）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.TargetNumericalData.coeffSet_subset` | `theorem` | 证明 TargetNumericalData 蕴含 Φ_c ⊆ Φ_{c′}（即 coeffSet c ⊆ coeffSet cp）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.nonempty_targetNumericalData_of_ratio` | `theorem` | 一般纯代数可满足性定理：给定 d>0、c≥0、cp>0、比值条件与正的 Γ 和任意 σ，可构造 Nonempty TargetNumericalData。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.unitGamma` | `def` | 正有理数有限集实例 {1}。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.unitGamma_pos` | `theorem` | 证明 {1} 中元素全部严格为正。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.sourceDataTwo` | `def` | 非空源数据实例：d=1、c=2、Γ={1}、σ=targetPoly 1 1。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.sourceDataZeroC` | `def` | 非空源数据实例：d=1、c=0、Γ={1}、σ=targetPoly 1 1。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataZeroOverOne` | `def` | 非空目标数据实例：c=0、c′=1（比值 0，复用 zero_source_over_target_int）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.ratio_three_halves_over_quarter` | `theorem` | 比值见证：(3/2)/(1/4) = 6 ∈ ℤ_{≥0}（norm_num 证明）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataRatioSix` | `def` | 非空目标数据实例：c=3/2、c′=1/4（比值 6）。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataZeroOverOne_mem_iff` | `theorem` | 刻画 targetDataZeroOverOne.cp 对应的 coeffSet 成员（展开定义等价）。 | prose:735-780（Φ_c 与数值数据基础） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataRatioSix_coeffSet_subset` | `theorem` | 实例级验证 targetDataRatioSix 满足 coeffSet c ⊆ coeffSet cp。 | prose:1000-1068（以及 prose:735-780 的 Φ_c 基础） |
+
+### `TargetCoreVolume.lean`（模块 `Papers.arxiv_2612_25799.TargetCoreVolume`）
+
+| 完整全名 | 种类 | 一句话说明 | 对应位置/块 |
+|---|---|---|---|
+| `Papers.arxiv_2612_25799.TargetCore.targetPoly_C_scale` | `theorem` | 证明多项式缩放恒等式 C(r^d)·targetPoly d v = targetPoly d (r^d·v)。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetPoly_scale_eval` | `theorem` | 证明 targetPoly d (r^d·v) 在 t 处取值为 r^d·(v·t^d)。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.CY_rpow_mul_eval` | `theorem` | 证明对 σ = targetPoly d v 有 r^d·σ(t) = (r^d·v)·t^d（行 4325、4383 右侧化简）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetPoly_eval_pos` | `theorem` | 包装 eval_targetPoly_pos：0 < v 且 0 < t 时 targetPoly d v 取值为正。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.gammaJetPrime` | `def` | 定义有限集 Γ′ = {r^e·v \| v ∈ Γ, 0 ≤ e ≤ d}（用 range (d+1) 的 biUnion 编码，行 4082）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.mem_gammaJetPrime` | `theorem` | 证明 q ∈ gammaJetPrime r d Γ ↔ ∃ v ∈ Γ, ∃ e ∈ range (d+1), q = r^e·v。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.mem_gammaJetPrime_iff` | `theorem` | 证明更干净的成员等价：∃ v ∈ Γ, ∃ e : ℕ, 0 ≤ e ∧ e ≤ d ∧ q = r^e·v。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.gammaCYPrime` | `def` | 定义 CY 情形有限集 Γ′ = {r^d·v \| v ∈ Γ}（Finset.image，行 4323、4375）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.mem_gammaCYPrime` | `theorem` | 证明 q ∈ gammaCYPrime r d Γ ↔ ∃ v ∈ Γ, q = r^d·v。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.gammaJetPrime_pos_of_mem` | `theorem` | 证明当 r > 0 且 Γ 元素为正时，gammaJetPrime 的成员严格为正。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.gammaJetPrime_all_pos` | `theorem` | 以 ∀ v ∈ ..., 0 < v 形式给出 gammaJetPrime 元素正性（直接匹配 TargetNumericalData 字段）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.gammaJetPrime_mem_Ioi` | `theorem` | 证明 gammaJetPrime 的元素落在 Set.Ioi 0 中。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.gammaCYPrime_pos_of_mem` | `theorem` | 证明当 r > 0 且 Γ 元素为正时，gammaCYPrime 的成员严格为正。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.gammaCYPrime_all_pos` | `theorem` | 以字段形状给出 gammaCYPrime 的全部元素正性。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.sigmaCYPrime` | `def` | 定义多项式 σ′ = C(r^d)·σ（对应 σ′(t) = r^d·σ(t)）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.eval_sigmaCYPrime` | `theorem` | 证明 sigmaCYPrime 求值公式：(sigmaCYPrime r d σ).eval t = r^d·σ.eval t（行 4325）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.sigmaCYPrime_targetPoly` | `theorem` | 证明对 CY 源 σ = targetPoly d v，sigmaCYPrime r d σ = targetPoly d (r^d·v)。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.rJet` | `def` | 定义 jet 二项式系数 r_{d,m} = C(d+m, d) 的 ℚ 值（行 364）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.cJet` | `def` | 定义 jet 二项式系数 c_{d,m} = C(d+m, d+1) 的 ℚ 值（行 365）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.rJet_pos` | `theorem` | 证明 rJet d m > 0（由 Nat.choose_pos 与 cast 正性推出）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.cJet_nonneg` | `theorem` | 证明 cJet d m ≥ 0。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jet_denom_pos` | `theorem` | 证明当 t ≥ 0 时 1 + c_{d,m}·t > 0（故分母自动非零）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jet_denom_ne_zero` | `theorem` | 证明当 t ≥ 0 时 1 + c_{d,m}·t ≠ 0。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt` | `def` | 定义 jet 目标多项式逐点取值公式 (1 + c·t)^d · σ(r·t/(1 + c·t))，指数为显式维数 d（行 403–404、4084–4085）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_eq` | `theorem` | jetSigmaPolyAt 的定义等式（rfl）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_c_zero` | `theorem` | 证明当 c = 0 时 jet 公式化为 σ(r·t)。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_t_zero` | `theorem` | 证明在 t = 0 时 jet 公式化为 σ(0)。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_targetPoly` | `theorem` | 核心 CY 定理：当 1 + c·t ≠ 0 时，(1 + c·t)^d·(v·(rt/(1+ct))^d) = (r^d·v)·t^d（显式 div_pow/mul_pow 与 field_simp/ring 证明）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_targetPoly_eq_rpow_mul` | `theorem` | CY 情形下 (1 + c·t)^d·σ(r·t/(1+c·t)) = r^d·σ(t) 的左至右形式（行 4381–4383）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_jet_targetPoly` | `theorem` | 代入 r_{d,m}、c_{d,m} 后，在分母非零下证明 CY jet 公式等于 (r_{d,m}^d·v)·t^d。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_jet_targetPoly_of_nonneg` | `theorem` | 代入 r_{d,m}、c_{d,m} 后，对 t ≥ 0 自动证明分母正非零并给出 CY 公式。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.jetSigmaPolyAt_jet_targetPoly_eq_rpow_mul` | `theorem` | 代入 r_{d,m}、c_{d,m} 后证明 CY 情形 σ′(t) = r_{d,m}^d·σ(t)（行 4381–4383）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.cy_jet_sigma_full_chain` | `theorem` | 给出完整等式链 σ′(t) = (1+c t)^d σ(rt/(1+ct)) = r^d·σ(t) = r^d·v·t^d。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataOfCY` | `def` | 由 CY 数据构造 TargetNumericalData，其 Γ′ = gammaCYPrime r d Γ、σ′ = sigmaCYPrime r d σ，正性由已证定理保证。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataOfCY_gamma_iff` | `theorem` | 证明 targetDataOfCY 的 Γ′ 成员刻画（行 4323）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataOfCY_sigma_eval` | `theorem` | 证明 targetDataOfCY 的 σ′ 逐点等于 r^d·σ(t)（行 4325）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataWithJetGamma` | `def` | 构造使用一般 jet Γ′ = {r_{d,m}^e v \| 0 ≤ e ≤ d} 的 TargetNumericalData（行 4082，指定任意目标多项式 σ′）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataWithJetGamma_gamma_iff` | `theorem` | 证明 targetDataWithJetGamma 的 Γ′ 成员区间指数刻画。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.ratio_two_over_one` | `theorem` | 比值见证：sourceDataTwo.c / 1 = 2 ∈ ℤ_{≥0}。 | 行 776–777（CY σ 多项式基础）及 thm:380/prop:4294 的 σ 公式支撑 |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataCYScaled` | `def` | 具体非空 CY 缩放目标数据实例（r = 2、c′ = 1）。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataCYScaled_sigma_eval` | `theorem` | 实例级验证 targetDataCYScaled 的 σ′(t) = 2^1·σ(t)。 | prop:4294（行 4323–4325、4375、4381–4383 数值/多项式子部分，部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataJetScaled` | `def` | 具体非空 jet-Γ′ 目标数据实例（m = 1，使用 rJet/cJet 缩放集合）。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataJetScaled_gamma_mem` | `theorem` | 实例级给出其 Γ′ 的完整区间成员等价刻画。 | thm:4043（行 4082–4085）与 thm:380（行 399–405、362–366）数值/多项式子部分（部分覆盖） |
+
+### `TargetCoreModels.lean`（模块 `Papers.arxiv_2612_25799.TargetCoreModels`）
+
+| 完整全名 | 种类 | 一句话说明 | 对应位置/块 |
+|---|---|---|---|
+| `Papers.arxiv_2612_25799.TargetCore.GeometryTheory` | `structure` | 外部几何理论接口结构（14 个真实 Prop 谓词字段 + lc_of_klt 逻辑蕴含字段），表达 slc、收缩、Mumford 类/除子、相对 Mumford、局部稳定、Q-Cartier、lc/klt、有效性、除子拉回等外部概念，绝非 True 字段。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.ModelData` | `structure` | 候选模型纯数据结构（carrier、维数、KX、B、D、系数集、收缩目标、A、一般纤维指标与体积、纤维维数、体积多项式、全局体积）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember` | `def` | 𝓕_slc(d, Φ_c, Γ, σ) 成员谓词定义（行 745–760 六条件显式合取）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.ZeroDimFibreConvention` | `def` | 零维一般纤维约定 vol(A\|_F) = 1（行 779–780）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalModel` | `structure` | 打包 ModelData、六条件成员证明与零维纤维约定的极化最小模型结构。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember.proj_slc_dim` | `theorem` | 提取极化最小模型成员条件 (i)：(X, B) 射影连通 slc 且 dim X = d。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember.coeff_mem` | `theorem` | 提取条件 (ii)：B 的系数集 Bcoeffs 含于 coeffSet Ξ.c（Φ_c）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember.semiample` | `theorem` | 提取条件 (iii)：KX + B 半 ample 并给出到 Ztarget 的收缩。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember.ample_over` | `theorem` | 提取条件 (iv)：A 是 Q-Cartier 整 Mumford 类且在 Z 上 ample。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember.fibre_vol_mem` | `theorem` | 提取条件 (v)：一般纤维体积 volF i 属于有限集 Γ。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalMember.vol_poly_eventually_eq` | `theorem` | 提取条件 (vi)：存在 ε > 0 使 0 < t < ε 时 volPoly(t) = σ(t)。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedMinimalModel.vol_eq_one_of_fibreDim_zero` | `theorem` | 用零维纤维约定证明 fibreDim = 0 的一般纤维满足 volF = 1。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.cy_sigma_eq_poly_of_small_t` | `theorem` | 证明若多项式 σ 在区间 (0, ε)（ε > 0，无穷集）上等于 v·t^d，则 σ 作为多项式等于 targetPoly d v（用 Polynomial.eq_of_infinite_eval_eq 与 Set.Ioo_infinite）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.cy_sigma_natDegree` | `theorem` | 由小区间等于 v·t^d 推出 deg σ = d（行 767–771）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.cy_sigma_eval_pos` | `theorem` | 由小区间等于 v·t^d 与 v > 0 推出该小区间内 σ(t) > 0。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.sigma_eq_targetPoly_of_CY` | `theorem` | 行 773–777：当 K_X+B = 0 且体积多项式为 targetPoly d volGlobal 时，证明 σ = targetPoly d volGlobal。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.sigma_eval_eventually_of_CY` | `theorem` | 行 777 逐点形式：存在 ε > 0 使得 0 < t < ε 时 σ(t) = vol(A)·t^d。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.volGlobal_eq_of_volPoly_eq` | `theorem` | 由两个 targetPoly 多项式相等在 t=1 求值推出 volGlobal = v（全局体积等式）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.cy_vol_mem_Gamma_and_sigma` | `theorem` | 综合 CY 体积推论：vol(A) = v、vol(A) ∈ Γ、σ = targetPoly d v、0 < v（来自 Γ 正性）、deg σ = d 及对 t > 0 全局正值性。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyData` | `structure` | 极化最小模型族 (X, B), A → S 的纯数据结构（含几何点集与纤维模型数据映射）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyMemberPred` | `def` | 族成员谓词（行 785–800）：局部稳定、B = c • M（M 为相对 Mumford 除子）、A ∈ MCl、K_{X/S}+B 全局 Q-Cartier、几何纤维属 𝓕_slc、边界除子拉回。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyMemberPred.boundary_eq_smul` | `theorem` | 提取族成员条件中的边界等式 fam.B = Ξ.c • fam.M（行 792）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyMemberPred.fibres_mem` | `theorem` | 提取族成员条件中的几何纤维极化最小模型成员性质（行 795–797）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedFamily` | `structure` | 打包 FamilyData 与 FamilyMemberPred 证书的极化最小模型族结构（行 785–800）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.PolarisedFamily.boundary_eq_base_smul` | `theorem` | 从打包的 PolarisedFamily 结构提取边界标量等式 pf.family.B = Ξ.c • pf.family.M。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyIsomorphism` | `structure` | 族同构数据（边界拉回函数 pullB 与类拉回函数 pullA）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyIsoPreserving` | `def` | 族同构保持 B 和 A 的谓词：e.pullB B′ = B 且 e.pullA A′ = A（行 805）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyIsomorphism.id` | `def` | 恒等同构（pullB、pullA 均为恒等函数）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.FamilyIsomorphism.comp` | `def` | 同构拉回映射的复合（先 e₂ 后 e₁）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.familyIsoPreserving_id` | `theorem` | 证明恒等拉回映射保持任意 B 与 A（行 805，⟨rfl, rfl⟩）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.familyIsoPreserving_comp` | `theorem` | 证明若两个同构分别保持对应边界的拉回（fam₃→fam₂→fam₁），则复合拉回把 B₃、A₃ 映回 B₁、A₁。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.Subfunctor` | `structure` | 子函子结构（行 818–824）：mem 谓词、mem_le 包含于环境函子、pullback 运算与 pullback_closed 拉回封闭字段。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.Subfunctor.pullback_mem` | `theorem` | 用子函子字段证明：若 F ∈ 𝔉(S)，则沿基态射 g 的拉回仍在子函子中（行 822–823）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.Subfunctor.iter_pullback_mem` | `theorem` | 证明子函子成员沿两次连续基变换拉回 g₁(g₂(F)) 仍封闭（迭代复合封闭性）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.subfunctorInter` | `def` | 定义两个共享拉回运算的子函子之交，并证明 mem_le 与 pullback_closed 仍成立。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.subfunctorInter_mem_iff` | `theorem` | 交子函子的成员等价（Iff.rfl）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.LCFamilyMem` | `def` | lc 子函子的族成员谓词（在 FamilyMemberPred 内且所有几何纤维 lc，行 831–837）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.KltFamilyMem` | `def` | klt 子函子的族成员谓词（在 FamilyMemberPred 内且所有几何纤维 klt，行 831–837）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.KltFamilyMem.toLC` | `theorem` | 证明 klt 族成员谓词蕴含 lc 族成员谓词（用 G.lc_of_klt 逐几何纤维推出，行 831–837 的自然关系）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.subfunctorLC` | `def` | 构造 lc 子函子 Subfunctor 值（给定环境族与 lc 纤维在拉回下封闭的假设，证明全部字段）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.subfunctorKlt` | `def` | 构造 klt 子函子 Subfunctor 值（同理证明全部字段）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.subfunctorLC_mem_iff` | `theorem` | subfunctorLC 的成员等价刻画（Iff.rfl）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.subfunctorKlt_mem_iff` | `theorem` | subfunctorKlt 的成员等价刻画（Iff.rfl）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyProjSLC` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyProjSLC）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toySLCPair` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toySLCPair）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toySemiample` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toySemiample）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyQCIntMum` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyQCIntMum）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyMCl` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyMCl）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyAmpleOver` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyAmpleOver）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyDivAmpleOver` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyDivAmpleOver）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyRelMumDiv` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyRelMumDiv）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyLocStable` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyLocStable）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyGlobQCart` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyGlobQCart）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyLC` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyLC）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyKlt` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyKlt）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyEffDiv` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyEffDiv）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyDivPull` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyDivPull）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toy_lc_of_klt` | `theorem` | 在小模型中证明 klt (-1 < x ∧ 0 < b) 蕴含 lc (-1 ≤ x ∧ 0 ≤ b)（le_of_lt）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyGeometryTheory` | `def` | 具体非平凡小模型几何理论实例（载体 ℚ，谓词为区间/非负不等式、自然数整数表示 ∃ n, q = n、严格正性、边界拉回等式 b′ = b，非恒真）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyLC_not_everywhere_true` | `theorem` | 非退化见证：toyLC 在系数 -1 处不成立（证明该谓词确实非恒真）。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyKlt_not_everywhere_true` | `theorem` | 非退化见证：toyKlt 在系数 0 处不成立。 | prose:735-780 / prose:785-838 / prose:938-981 共用的小模型谓词接口实例 |
+| `Papers.arxiv_2612_25799.TargetCore.toyBcoeffs` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyBcoeffs）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyDcoeffs` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyDcoeffs）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyFibres` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyFibres）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyVolF` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyVolF）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyFibreDim` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyFibreDim）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyGeomPts` | `def` | 具体有理数小模型实例或在该小模型上真实证明的引理（toyGeomPts）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelData` | `def` | 具体极化模型数据实例：carrier = 1/2、dim = 1、B = 2、Bcoeffs = {2} ⊂ Φ_2、volF = 1、volPoly = targetPoly 1 1。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelData_member` | `theorem` | 完整证明 toyModelData 满足 PolarisedMinimalMember 全部六条件（含 Set ℚ/Finset ℚ 显式成员证明与 norm_num）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelData_zero_dim_conv` | `theorem` | 证明 toyModelData 满足零维纤维约定（fibreDim 恒 0 且 volF 恒 1，非空泛验证）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelData_zero_dim_fibre_exists` | `theorem` | 显式给出零维且体积为 1 的一般纤维指标见证 i = 0。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyPolarisedMinimalModel` | `def` | 打包好的具体 PolarisedMinimalModel 结构值。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelCY` | `def` | 满足 K_X + B = 0 的具体 Calabi–Yau 型模型数据（KX = -2，B = 2）。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelCY_hCY` | `theorem` | 证明 toyModelCY 满足 KX + B = 0。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyModelCY_member` | `theorem` | 证明 toyModelCY 属于 𝓕_slc(sourceDataTwo)。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toy_CY_volume_conclusions` | `theorem` | 在 K_X + B = 0 且 v = 1 ∈ Γ 下实例级验证 vol(A) = 1 ∈ Γ、σ = targetPoly 1 1 与正值性。 | prose:735-780（含行 766–780 CY 体积与零维纤维约定） |
+| `Papers.arxiv_2612_25799.TargetCore.toyFamilyData` | `def` | 具体极化族数据实例（base = 0、B = 2、M = 1、A = 1、常值纤维 toyModelData）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyFamilyMember` | `theorem` | 证明 toyFamilyData 满足 FamilyMemberPred 全部六项（含 2 = 2 • 1 的 Module ℚ ℚ 等式）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyPolarisedFamily` | `def` | 具体 PolarisedFamily 结构值实例（包含 toyFamilyMember 证明）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyPolarisedFamily_boundary` | `theorem` | 实例级验证 toyPolarisedFamily 满足边界等式 B = c • M。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyFamilyIsomorphism` | `def` | 具体族同构数据实例（恒等拉回）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyFamilyIsoPreserving` | `theorem` | 证明恒等同构保持 toyFamilyData 的 B 与 A。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyLCSubfunctor` | `def` | 具体 lc 子函子实例（恒等基变换拉回的 Subfunctor 结构值）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyKltSubfunctor` | `def` | 具体 klt 子函子实例。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyKltFamilyMem` | `theorem` | 证明 toyFamilyData 满足 klt 族成员谓词。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyLCFamilyMem` | `theorem` | 由 klt 成员谓词经已证 KltFamilyMem.toLC 推出 lc 成员谓词。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyKltSubfunctor_mem` | `theorem` | 验证 toyFamilyData 属于具体 klt 子函子。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyLCSubfunctor_mem` | `theorem` | 验证 toyFamilyData 属于具体 lc 子函子。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyKltSubfunctor_mem_le_ambient` | `theorem` | 用 Subfunctor.mem_le 验证 klt 子函子成员属于环境族谓词（体现 𝔉(S) ⊆ 𝔉_slc(S)）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyInterSubfunctor` | `def` | 具体子函子交实例（lc 与 klt 子函子的交，仍满足拉回封闭）。 | prose:785-838 |
+| `Papers.arxiv_2612_25799.TargetCore.toyInterSubfunctor_mem` | `theorem` | 验证交子函子在 toyFamilyData 上非空（成员成立）。 | prose:785-838 |
+
+### `TargetCoreRules.lean`（模块 `Papers.arxiv_2612_25799.TargetCoreRules`）
+
+| 完整全名 | 种类 | 一句话说明 | 对应位置/块 |
+|---|---|---|---|
+| `Papers.arxiv_2612_25799.TargetCore.StableMinimalModelMember` | `def` | 稳定极小模型 (X, B), D 成员谓词（行 938–946 五条：射影连通 slc、D 系数非负、K_X+B 半ample收缩、D over Z ample、0 < t ≪ 1 时 slc）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableMinimalModelMember.proj_slc` | `theorem` | 提取稳定极小模型条件 1：(X, B) 为射影连通 slc 对（行 940）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableMinimalModelMember.effective_coeffs` | `theorem` | 提取稳定极小模型条件 2：D 的系数非负（D ≥ 0，行 941）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableMinimalModelMember.semiample` | `theorem` | 提取稳定极小模型条件 3：KX + B 半 ample 给出收缩（行 942）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableMinimalModelMember.ample_over` | `theorem` | 提取稳定极小模型条件 4：D 在收缩目标 Z 上 ample（行 943）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableMinimalModelMember.slc_small_t` | `theorem` | 提取稳定极小模型条件 5：0 < t ≪ 1 时 (X, B + t•D) 为 slc（行 945）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.XiStableModelMemberFor` | `def` | 带参数 (d, cPhi, Γ, σ) 的 Ξ-稳定极小模型成员条件（行 952–959，支持 Φ_c 与 Φ_{c′} 复用）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.XiStableMinimalModelMember` | `def` | Ξ = (d, Φ_c, Γ, σ)-稳定极小模型成员谓词（应用于 Ξ 的分量）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.XiStableMinimalModelMember_eq_for` | `theorem` | XiStableMinimalModelMember 展开为四参数形式（Iff.rfl）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.XiStableModelMemberFor_of_coeffSet_subset` | `theorem` | 证明当 coeffSet c1 ⊆ coeffSet c2 时，(d, c1, Γ, σ)-稳定极小模型成员自动成为 (d, c2, Γ, σ) 成员（仅系数集单调）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.XiStableModelMemberFor_of_nat_mul` | `theorem` | 证明当 c1 = k·cp（k : ℕ）时 XiStableModelMemberFor 可由 c1 传递到 cp。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableModuliData` | `structure` | 𝔖_slc(d, Φ_{cPhi}, Γ, σ) 参数及 B = cB • M、D = cD • N 系数参数打包。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.StableModuliData.ofNumericalData` | `def` | 由源 Ξ 构造 𝔖_slc(Ξ) 的参数（cB = cD = cPhi = Ξ.c）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.S_XiPrime_ModuliData` | `def` | 由目标 Ξ′ 构造 S_{Ξ′} := 𝔖_slc(d, Φ_{c′}, Γ′, σ′) 的参数（行 1026–1030）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.StableFamilyData` | `structure` | 稳定极小模型族 (X, B), D → S 的纯数据结构（B、D、M、N、几何点与纤维数据）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.SStableFamilyMem` | `def` | 稳定族成员条件（行 966–975）：B = cB • M、D = cD • N、M,N 相对 Mumford、B,D 有效、∃ ε > 0 对 t ∈ Set.Ico 0 ε 局部稳定、几何纤维全为对应 Ξ-稳定极小模型。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.S_Xi_Mem` | `def` | 𝔖_slc(Ξ) 的成员谓词（行 978）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.S_XiPrime_Mem` | `def` | S_{Ξ′} := 𝔖_slc(d, Φ_{c′}, Γ′, σ′) 的成员谓词（行 1026–1030 要求的精确命名定义）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.S_XiPrime_Mem_iff` | `theorem` | S_XiPrime_Mem 的展开等价引理（Iff.rfl）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.SRuleTargetModuli` | `def` | 函子除子规则的目标稳定族参数（保留源 B = Ξ.c • M，D = c′ • N，纤维为 Φ_{c′}, Γ′, σ′，行 1040、1065）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule` | `structure` | 函子除子规则结构（行 1000–1068）：Nout、Dout 定义所需拉回/映射函数，hd 维数一致，及 N Mumford、D 有效、目标 S_{Ξ′} 成员、同构不变、基变换相容等真实方程/谓词字段。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.Dout` | `def` | 定义规则输出除子 D_R := Ξ′.cp • Nout（使 D = c′·N 自动成立，行 1040）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.Dout_eq` | `theorem` | 证明 R.Dout fam = Ξ′.cp • R.Nout fam（行 1040 的 D = c′·N 定义等式，rfl）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.Dout_effective` | `theorem` | 由规则字段推出输出除子 D_R 在 inF fam 下有效（≥ 0）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.Nout_mumford` | `theorem` | 由规则字段推出 N_R 在 inF fam 下是相对 Mumford 除子（行 1044）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.target_mem` | `theorem` | 以 Dout 形式陈述条件 (1)：输出稳定族属于目标模条件（行 1045–1048）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.iso_invariant` | `theorem` | 以 Dout 形式陈述条件 (2)：同构不变性 R.Dout fam′ = isoDivMap e (R.Dout fam)（行 1049–1050）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.baseChange` | `theorem` | 以 Dout 形式陈述条件 (3)：基变换相容方程（行 1051–1057）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.baseChange_twice` | `theorem` | 由 hInF_pull 与两次基变换方程链式推出连续两次拉回后的相容公式。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.baseChange_comp` | `theorem` | 给定族拉回的复合函子律时，证明沿复合基态射 comp g h 拉回的 Dout 公式。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.iso_trans` | `theorem` | 证明沿两个复合同构的 Dout 不变性传递公式（同构链式相容）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.FunctorialDivisorRule.Dout_determined_by_Nout` | `theorem` | 证明若两规则的 Nout 逐族相等，则其输出除子 Dout 也相等（D 由 N 唯一决定）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toy_stable_minimal_member` | `theorem` | 证明 toyModelData 满足 StableMinimalModelMember 全部五条件。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.toy_xi_stable_minimal_member` | `theorem` | 证明 toyModelData 是 sourceDataTwo-稳定极小模型。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.coeffSet_two_subset_one` | `theorem` | 证明 coeffSet 2 ⊆ coeffSet 1（因 2 = 2·1）。 | prose:938-981 与 S_{Ξ′} 的桥接引理 |
+| `Papers.arxiv_2612_25799.TargetCore.toy_xi_stable_for_one` | `theorem` | 证明 toyModelData 满足参数 (1, Φ_1, {1}, targetPoly 1 1) 的 XiStableModelMemberFor（由 Φ_2 ⊆ Φ_1 推出）。 | prose:938-981 与 S_{Ξ′} 的桥接引理 |
+| `Papers.arxiv_2612_25799.TargetCore.ratio_two_div_one` | `theorem` | 比值见证 2/1 = 2 ∈ ℤ_{≥0}。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.targetDataRule` | `def` | 具体目标数据实例 Ξ′₀：d=1、源 c=2、目标 cp=1（比值 2）、Γ′={1}、σ′=targetPoly 1 1。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyStableFamilyXi` | `def` | 𝔖_slc(sourceDataTwo) 的具体族数据实例。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.toy_S_Xi_Mem` | `theorem` | 证明 toyStableFamilyXi 满足 S_Xi_Mem（含 Set.Ico 0 1 上的局部稳定与非负性证明）。 | prose:938-981（行 938–979 成员/族谓词部分；行 980–981 外部粗模空间文献定理未证） |
+| `Papers.arxiv_2612_25799.TargetCore.toyStableFamilyXiPrime` | `def` | S_{Ξ′₀} 的具体族数据实例（B = M = 2，D = N = 2）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toy_S_XiPrime_Mem` | `theorem` | 完整证明 toyStableFamilyXiPrime 满足 S_XiPrime_Mem（非空参数实例见证）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRuleInF` | `def` | 具体源子函子谓词：属 FamilyMemberPred 且几何纤维为 toyModelData 的族集合。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyMkStable` | `def` | 把极化族 (fam, dval) 组装为目标稳定族数据（保留 fam 的 X、B、M、几何点与纤维，仅替换极化为 D = dval）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyMkStable_target_mem` | `theorem` | 在源子函子成员条件下证明组装后的目标族满足 SRuleTargetModuli 的 SStableFamilyMem（含 t ∈ Ico 0 1 局部稳定与纤维证明）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRuleNout` | `def` | 具体输出 Mumford 除子函数 Nout := 1。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRuleIsoRel` | `def` | 具体族同构关系：fam′ = fam 且 e = 1。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRuleIsoDivMap` | `def` | 具体同构除子映射 D ↦ e·D。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyFunctorialDivisorRule` | `def` | 具体非空 FunctorialDivisorRule 结构值，全部字段用 norm_num/rfl/已证引理真实证明。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyFamilyData_in_toyRuleInF` | `theorem` | 证明 toyFamilyData 属于具体源子函子 toyRuleInF（故子函子在实例上非空）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRule_Dout_value` | `theorem` | 证明具体规则的输出除子 Dout 恒等于 1（c′·N = 1·1 = 1）。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRule_applied_target_mem` | `theorem` | 实例级调用已证 target_mem 性质，展示具体规则在 toyFamilyData 上产出目标成员。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+| `Papers.arxiv_2612_25799.TargetCore.toyRule_baseChange_at_toyFamily` | `theorem` | 实例级展示基变换相容方程在 toyFamilyData 上成立。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
+
