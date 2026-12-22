@@ -280,3 +280,38 @@
 | `Papers.arxiv_2612_25799.TargetCore.toyRule_applied_target_mem` | `theorem` | 实例级调用已证 target_mem 性质，展示具体规则在 toyFamilyData 上产出目标成员。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
 | `Papers.arxiv_2612_25799.TargetCore.toyRule_baseChange_at_toyFamily` | `theorem` | 实例级展示基变换相容方程在 toyFamilyData 上成立。 | prose:1000-1068（S_{Ξ′} 与函子除子规则；thm:4043/prop:4294 数值部分由 TargetCoreVolume 覆盖） |
 
+## 4. 下一轮规则层接口建议（`FunctorialDivisorRule` / `PseudoFunctorialDivisorRule` 的 Sigma 环境绑定方案）
+
+> 本节按主代理（paper-owner 协调方）设计补充记录，供下一轮规则层（严格版 `FunctorialDivisorRule` 的增强包装与伪函子版 `PseudoFunctorialDivisorRule`）参考。按主代理指示，PR #5 中已验证全绿的 Lean 代码**不因此重构**，仅在本文档记录设计方案。
+
+### 4.1 要解决的问题
+当源 `SourceObj S` 中有多个不同的环境族 `X/S`（每个 `x` 对应自己的 `X_x`）时，若除子类型写成只依赖 `S` 的单一类型 `Div S`（所有 `x` 共用固定概形上的同一个除子类型），规则给 `x` 赋出的除子未必真正属于 `x` 的环境 `X_x`。原稿行 1065 指出规则**保留 `(X, B)`、只把极化类 `A` 替换为 `D_{\mathfrak R}`**，因此源和目标都可以建立在同一个环境族依赖函数/Sigma 类型之上，使除子类型与其所属环境 `x` 显式绑定。
+
+### 4.2 Sigma 包装核心类型与转换函数（Lean 代码示意）
+```text
+SourceObj S := F.obj (op S)                                   -- 源极化对族（同构类或对象类型）
+Div S       := Σ (x : SourceObj S), LocalDivisorSpace x       -- 除子与其所属环境 x 绑定
+TargetObj S := {d : Div S // TargetPredicate d}               -- S_{Ξ'}(S) 的元素（自带环境与除子）
+
+smmObj (x : SourceObj S) (d : Div S) : Prop := (d.1 = x) ∧ TargetPredicate d
+toSMM  (x) (d) (h : smmObj x d) : TargetObj S := ⟨d, h.2⟩
+```
+
+### 4.3 设计优点与忠实性约束
+1. **`toSMM` 输出的底层值就是 `d` 本身（含 `d.2` 除子）**：不存在忽略输入 `D` 的代理（proxy）问题；`d.1 = x` 保证输出对象仍附着在输入环境 `x` 上。**忠实性红线**：`smmObj x d` 只是“除子属于环境 `x` 且满足 `TargetPredicate`”的兼容谓词，绝不替代 `TargetPredicate` 本身；`TargetPredicate` 必须继续是真实的 `S_{Ξ'}` 成员条件合取（如本 worker `S_XiPrime_Mem` / `SStableFamilyMem` 的真实谓词），不能把外部 `smmObj` 代理当作 Birkar `S_{Ξ'}` 的完整定义。
+2. **`TargetPredicate d` 只读 `d.1`（环境）与 `d.2`（除子）**：由于 `d` 本身自带环境信息，`toSMM` 中无需任何依赖类型转换（transport/cast）。
+3. **Sigma 层除子拉回自动对齐环境**：
+   ```text
+   divPullback g ⟨y, D⟩ := ⟨pullbackEnv g y, pullbackD D⟩
+   ```
+   其中 `pullbackEnv g y` 就是 `F.map g.op y` 对应的环境像，从而保证拉回后 `d.1` 与目标环境自动一致；`TargetPredicate` 只需验证在基变换下保持（这本来就是原文条件 (3) 要验证的内容）。
+
+### 4.4 伪函子版（`PseudoFunctorialDivisorRule`）的基变换放宽思路
+- `DivIso` 定义为**真实的除子同构/等价**（例如在本 worker 使用的 `[AddCommGroup Div] [Module ℚ Div]` 模型上定义 `DivIso` 结构或直接使用 Mathlib 线性等价 `≃ₗ[ℚ]` / `LinearEquiv`），不使用空泛谓词。
+- 把伪函子版的基变换条件从严格等号 `D (assign T (pull g x)) = divPullback g (D (assign S x))` 放宽为**真实除子等价 / 线性同构关系**（对应原文 Axiom 3 在除子层面的拉回一致；硬等式情形即为本 PR #5 `hBaseChange` 的严格版本）。
+- `TargetObj` 作为 subtype `{d // TargetPredicate d}`，在需要比较两个目标对象时可用 `Subtype.ext` 配合“`DivIso` 保持 `TargetPredicate`”的引理（例如相等或等价下的成员传递假设）处理，同时保持底层除子属于正确环境。
+
+### 4.5 依赖约束与和本 PR #5 的关系
+- **严禁 `import Aglib` 或修改 `lakefile.toml` / `lake-manifest.json` 引入 Aglib**：主代理提及的 Aglib `CartierZeroDivisorObj` **仅作设计参考**；本仓库依赖中没有 Aglib。所有环境局部除子空间用自定义类型参数 `LocalDivisorSpace`，同构映射用 Mathlib 自带的 `LinearEquiv`（`≃ₗ[ℚ]`）即可。
+- **与本 PR #5 已有代码的衔接**：PR #5 的 `FunctorialDivisorRule` 对抽象 `Fam`、`inF`、`pullFam`、`pullDiv` 已给出 `Dout := Ξ'.cp • Nout`、严格同构不变 `hIso` 与严格基变换相容 `hBaseChange`，并已证明复合/传递性质。下一轮若要把多个不同环境 `X_x` 统一到同一 Sigma 类型上，可直接令 `Fam` 取相应的 Sigma 族类型，或把 `Dout`/`Nout` 包装为 `Sigma` 值并令 `TargetPredicate` 采用本 worker 的 `S_XiPrime_Mem`/`SStableFamilyMem` 真实成员条件，再在其上定义 `PseudoFunctorialDivisorRule` 的 `DivIso` 关系字段，无需推翻现有 `TargetCore*.lean` 声明。
+
