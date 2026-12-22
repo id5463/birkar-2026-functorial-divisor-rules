@@ -317,7 +317,7 @@ theorem FunctorialDivisorRule.Dout_determined_by_Nout
     (R₁ R₂ : FunctorialDivisorRule G Ξ Ξ' Fam inF BaseMor Iso isoRel isoDivMap mkStable)
     (hN : ∀ fam, R₁.Nout fam = R₂.Nout fam) (fam : Fam) :
     R₁.Dout fam = R₂.Dout fam := by
-  show Ξ'.cp • R₁.Nout fam = Ξ'.cp • R₂.Nout fam
+  change Ξ'.cp • R₁.Nout fam = Ξ'.cp • R₂.Nout fam
   rw [hN fam]
 
 end RuleTheorems
@@ -327,21 +327,21 @@ end RuleTheorems
 theorem toy_stable_minimal_member :
     StableMinimalModelMember toyGeometryTheory toyModelData := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2 ∧ (0 : ℕ) < 1
+  · change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2 ∧ (0 : ℕ) < 1
     norm_num
   · intro q hq
     have hq2 : q = (2 : ℚ) := Set.mem_singleton_iff.mp hq
     rw [hq2]
     norm_num
-  · show (0 : ℚ) ≤ 0 + 2 ∧ (0 : ℚ) ≤ 1
+  · change (0 : ℚ) ≤ 0 + 2 ∧ (0 : ℚ) ≤ 1
     norm_num
-  · show (0 : ℚ) < 2 ∧ (0 : ℚ) ≤ 1
+  · change (0 : ℚ) < 2 ∧ (0 : ℚ) ≤ 1
     norm_num
   · refine ⟨1, by norm_num, ?_⟩
     intro t ht
     have ht0 : (0 : ℚ) < t := ht.1
     have htm : (0 : ℚ) ≤ t * 2 := mul_nonneg (le_of_lt ht0) (by norm_num)
-    show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ 0 ≤ (2 + t * 2 : ℚ)
+    change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ 0 ≤ (2 + t * 2 : ℚ)
     exact ⟨by norm_num, by norm_num, by linarith⟩
 
 /-- `toyModelData` is a `sourceDataTwo`-stable minimal model (lines 950–959). -/
@@ -357,7 +357,7 @@ theorem toy_xi_stable_minimal_member :
     rw [hq2]
     exact mem_coeffSet_self 2
   · intro i _hi
-    show (1 : ℚ) ∈ ({1} : Finset ℚ)
+    change (1 : ℚ) ∈ ({1} : Finset ℚ)
     exact Finset.mem_singleton.mpr rfl
   · refine ⟨1, by norm_num, ?_⟩
     intro t _ht
@@ -407,27 +407,27 @@ noncomputable def toyStableFamilyXi : StableFamilyData ℚ ℚ ℚ ℚ ℚ ℕ �
 theorem toy_S_Xi_Mem : S_Xi_Mem toyGeometryTheory sourceDataTwo toyStableFamilyXi := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, ?_⟩
-    · show ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    · change ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
       exact ⟨1, by norm_num⟩
-    · show (2 : ℚ) = (2 : ℚ) • (1 : ℚ)
+    · change (2 : ℚ) = (2 : ℚ) • (1 : ℚ)
       rw [smul_eq_mul]
       norm_num
   · refine ⟨?_, ?_⟩
-    · show ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    · change ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
       exact ⟨1, by norm_num⟩
-    · show (2 : ℚ) = (2 : ℚ) • (1 : ℚ)
+    · change (2 : ℚ) = (2 : ℚ) • (1 : ℚ)
       rw [smul_eq_mul]
       norm_num
   · refine ⟨?_, ?_⟩
-    · show (0 : ℚ) ≤ 2
+    · change (0 : ℚ) ≤ 2
       norm_num
-    · show (0 : ℚ) ≤ 2
+    · change (0 : ℚ) ≤ 2
       norm_num
   · refine ⟨1, by norm_num, ?_⟩
     intro t ht
     have ht0 : (0 : ℚ) ≤ t := ht.1
     have htm : (0 : ℚ) ≤ t * 2 := mul_nonneg ht0 (by norm_num)
-    show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ 0 ≤ (2 + t * 2 : ℚ)
+    change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ 0 ≤ (2 + t * 2 : ℚ)
     exact ⟨by norm_num, by norm_num, by linarith⟩
   · intro s _hs
     exact toy_xi_stable_minimal_member
@@ -448,27 +448,27 @@ theorem toy_S_XiPrime_Mem :
     S_XiPrime_Mem toyGeometryTheory targetDataRule toyStableFamilyXiPrime := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, ?_⟩
-    · show ∃ n : ℕ, (2 : ℚ) = (n : ℚ)
+    · change ∃ n : ℕ, (2 : ℚ) = (n : ℚ)
       exact ⟨2, by norm_num⟩
-    · show (2 : ℚ) = (1 : ℚ) • (2 : ℚ)
+    · change (2 : ℚ) = (1 : ℚ) • (2 : ℚ)
       rw [smul_eq_mul]
       norm_num
   · refine ⟨?_, ?_⟩
-    · show ∃ n : ℕ, (2 : ℚ) = (n : ℚ)
+    · change ∃ n : ℕ, (2 : ℚ) = (n : ℚ)
       exact ⟨2, by norm_num⟩
-    · show (2 : ℚ) = (1 : ℚ) • (2 : ℚ)
+    · change (2 : ℚ) = (1 : ℚ) • (2 : ℚ)
       rw [smul_eq_mul]
       norm_num
   · refine ⟨?_, ?_⟩
-    · show (0 : ℚ) ≤ 2
+    · change (0 : ℚ) ≤ 2
       norm_num
-    · show (0 : ℚ) ≤ 2
+    · change (0 : ℚ) ≤ 2
       norm_num
   · refine ⟨1, by norm_num, ?_⟩
     intro t ht
     have ht0 : (0 : ℚ) ≤ t := ht.1
     have htm : (0 : ℚ) ≤ t * 2 := mul_nonneg ht0 (by norm_num)
-    show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ 0 ≤ (2 + t * 2 : ℚ)
+    change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ 0 ≤ (2 + t * 2 : ℚ)
     exact ⟨by norm_num, by norm_num, by linarith⟩
   · intro s _hs
     exact toy_xi_stable_for_one
@@ -501,11 +501,11 @@ theorem toyMkStable_target_mem (fam : FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ) (h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact hB
   · refine ⟨?_, ?_⟩
-    · show ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    · change ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
       exact ⟨1, by norm_num⟩
     · rfl
   · refine ⟨hBnonneg, ?_⟩
-    show (0 : ℚ) ≤ (1 : ℚ) • (1 : ℚ)
+    change (0 : ℚ) ≤ (1 : ℚ) • (1 : ℚ)
     rw [smul_eq_mul]
     norm_num
   · refine ⟨1, by norm_num, ?_⟩
@@ -513,13 +513,20 @@ theorem toyMkStable_target_mem (fam : FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ) (h
     have ht0 : (0 : ℚ) ≤ t := ht.1
     have hLoc' : (0 : ℚ) ≤ fam.carrier ∧ fam.carrier ≤ 1 ∧ 0 ≤ fam.B := hLoc
     have htm : (0 : ℚ) ≤ t * (1 : ℚ) := mul_nonneg ht0 (by norm_num)
-    show (0 : ℚ) ≤ fam.carrier ∧ fam.carrier ≤ 1 ∧ 0 ≤ (fam.B + t * (1 : ℚ) : ℚ)
-    exact ⟨hLoc'.1, hLoc'.2.1, by linarith⟩
+    refine ⟨?_, ?_, ?_⟩
+    · exact hLoc'.1
+    · exact hLoc'.2.1
+    · have hB_eq : (toyMkStable fam (targetDataRule.cp • (1 : ℚ))).B = fam.B := rfl
+      have hD_eq : (toyMkStable fam (targetDataRule.cp • (1 : ℚ))).D = (1 : ℚ) := by
+        change targetDataRule.cp • (1 : ℚ) = (1 : ℚ)
+        rw [show targetDataRule.cp = (1 : ℚ) from rfl, one_smul]
+      rw [hB_eq, hD_eq, smul_eq_mul]
+      linarith
   · intro s _hs
     have hs_eq : (toyMkStable fam (targetDataRule.cp • (1 : ℚ))).fibreModel s = toyModelData :=
       congrFun hfib s
     rw [hs_eq]
-    show XiStableModelMemberFor toyGeometryTheory 1 1 unitGamma (targetPoly 1 1) toyModelData
+    change XiStableModelMemberFor toyGeometryTheory 1 1 unitGamma (targetPoly 1 1) toyModelData
     exact toy_xi_stable_for_one
 
 /-- Constant output Mumford divisor function `Nout := 1`. -/
@@ -544,11 +551,11 @@ noncomputable def toyFunctorialDivisorRule :
   hInF_pull := fun _ _ h => h
   hMumford := by
     intro fam _hfam
-    show ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    change ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
     exact ⟨1, by norm_num⟩
   hEffective := by
     intro fam _hfam
-    show (0 : ℚ) ≤ (1 : ℚ) • (1 : ℚ)
+    change (0 : ℚ) ≤ (1 : ℚ) • (1 : ℚ)
     rw [smul_eq_mul]
     norm_num
   hTargetS := by
@@ -557,7 +564,7 @@ noncomputable def toyFunctorialDivisorRule :
   hIso := by
     intro fam fam' e _hfam hrel
     rcases hrel with ⟨_heq, h2⟩
-    show (1 : ℚ) • (1 : ℚ) = toyRuleIsoDivMap e ((1 : ℚ) • (1 : ℚ))
+    change (1 : ℚ) • (1 : ℚ) = toyRuleIsoDivMap e ((1 : ℚ) • (1 : ℚ))
     rw [h2]
     simp [toyRuleIsoDivMap, smul_eq_mul]
   hBaseChange := by
@@ -570,7 +577,7 @@ theorem toyFamilyData_in_toyRuleInF : toyRuleInF toyFamilyData :=
 
 theorem toyRule_Dout_value (fam : FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ) :
     toyFunctorialDivisorRule.Dout fam = (1 : ℚ) := by
-  show (1 : ℚ) • (1 : ℚ) = 1
+  change (1 : ℚ) • (1 : ℚ) = 1
   rw [one_smul]
 
 /-- On a concrete family in the subfunctor, the rule outputs a target member (`D_{\mathfrak R}`). -/

@@ -123,7 +123,7 @@ theorem cy_sigma_eq_poly_of_small_t {d : ℕ} {σ : Polynomial ℚ} {v ε : ℚ}
   have hsub : Set.Ioo (0 : ℚ) ε ⊆
       {x : ℚ | Polynomial.eval x σ = Polynomial.eval x (targetPoly d v)} := by
     intro t ht
-    show σ.eval t = (targetPoly d v).eval t
+    change σ.eval t = (targetPoly d v).eval t
     rw [eval_targetPoly]
     exact hσ t ht
   exact Polynomial.eq_of_infinite_eval_eq σ (targetPoly d v) ((Set.Ioo_infinite hε).mono hsub)
@@ -296,9 +296,9 @@ theorem familyIsoPreserving_comp {Div Cls : Type*}
   rcases h₁ with ⟨hB1, hA1⟩
   rcases h₂ with ⟨hB2, hA2⟩
   constructor
-  · show e₁.pullB (e₂.pullB B₃) = B₁
+  · change e₁.pullB (e₂.pullB B₃) = B₁
     rw [hB2, hB1]
-  · show e₁.pullA (e₂.pullA A₃) = A₁
+  · change e₁.pullA (e₂.pullA A₃) = A₁
     rw [hA2, hA1]
 
 /-- Subfunctor `𝔉 ⊆ 𝔉_slc` (lines 818–824): a membership predicate contained in `ambient`,
@@ -509,21 +509,21 @@ theorem toyModelData_member :
     PolarisedMinimalMember toyGeometryTheory sourceDataTwo toyModelData := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, rfl⟩
-    show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2 ∧ (0 : ℕ) < 1
+    change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2 ∧ (0 : ℕ) < 1
     norm_num
   · intro q hq
     have hq2 : q = (2 : ℚ) := Set.mem_singleton_iff.mp hq
     rw [hq2]
     exact mem_coeffSet_self 2
-  · show (0 : ℚ) ≤ 0 + 2 ∧ (0 : ℚ) ≤ 1
+  · change (0 : ℚ) ≤ 0 + 2 ∧ (0 : ℚ) ≤ 1
     norm_num
   · refine ⟨?_, ?_⟩
-    · show (0 : ℚ) ≤ 1 ∧ ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    · change (0 : ℚ) ≤ 1 ∧ ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
       exact ⟨by norm_num, 1, by norm_num⟩
-    · show (0 : ℚ) < 1 ∧ (0 : ℚ) ≤ 1
+    · change (0 : ℚ) < 1 ∧ (0 : ℚ) ≤ 1
       norm_num
   · intro i _hi
-    show (1 : ℚ) ∈ ({1} : Finset ℚ)
+    change (1 : ℚ) ∈ ({1} : Finset ℚ)
     exact Finset.mem_singleton.mpr rfl
   · refine ⟨1, by norm_num, ?_⟩
     intro t _ht
@@ -538,7 +538,7 @@ theorem toyModelData_zero_dim_conv : ZeroDimFibreConvention toyModelData := by
 theorem toyModelData_zero_dim_fibre_exists :
     ∃ i ∈ toyModelData.generalFibres, toyModelData.fibreDim i = 0 ∧ toyModelData.volF i = 1 := by
   refine ⟨0, ?_, rfl, rfl⟩
-  show (0 : ℕ) ∈ ({0} : Finset ℕ)
+  change (0 : ℕ) ∈ ({0} : Finset ℕ)
   exact Finset.mem_singleton.mpr rfl
 
 /-- Bundled polarised minimal model value in the concrete small model. -/
@@ -552,28 +552,28 @@ noncomputable def toyPolarisedMinimalModel :
 noncomputable def toyModelCY : ModelData ℚ ℚ ℚ ℚ ℕ := { toyModelData with KX := -2 }
 
 theorem toyModelCY_hCY : toyModelCY.KX + toyModelCY.B = 0 := by
-  show (-2 : ℚ) + 2 = 0
+  change (-2 : ℚ) + 2 = 0
   norm_num
 
 theorem toyModelCY_member :
     PolarisedMinimalMember toyGeometryTheory sourceDataTwo toyModelCY := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨?_, rfl⟩
-    show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2 ∧ (0 : ℕ) < 1
+    change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2 ∧ (0 : ℕ) < 1
     norm_num
   · intro q hq
     have hq2 : q = (2 : ℚ) := Set.mem_singleton_iff.mp hq
     rw [hq2]
     exact mem_coeffSet_self 2
-  · show (0 : ℚ) ≤ -2 + 2 ∧ (0 : ℚ) ≤ 1
+  · change (0 : ℚ) ≤ -2 + 2 ∧ (0 : ℚ) ≤ 1
     norm_num
   · refine ⟨?_, ?_⟩
-    · show (0 : ℚ) ≤ 1 ∧ ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    · change (0 : ℚ) ≤ 1 ∧ ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
       exact ⟨by norm_num, 1, by norm_num⟩
-    · show (0 : ℚ) < 1 ∧ (0 : ℚ) ≤ 1
+    · change (0 : ℚ) < 1 ∧ (0 : ℚ) ≤ 1
       norm_num
   · intro i _hi
-    show (1 : ℚ) ∈ ({1} : Finset ℚ)
+    change (1 : ℚ) ∈ ({1} : Finset ℚ)
     exact Finset.mem_singleton.mpr rfl
   · refine ⟨1, by norm_num, ?_⟩
     intro t _ht
@@ -586,7 +586,7 @@ theorem toy_CY_volume_conclusions :
       sourceDataTwo.sigma = targetPoly sourceDataTwo.d 1 ∧
       ∀ t : ℚ, 0 < t → 0 < sourceDataTwo.sigma.eval t := by
   have hmem_unit : (1 : ℚ) ∈ sourceDataTwo.Gamma := by
-    show (1 : ℚ) ∈ ({1} : Finset ℚ)
+    change (1 : ℚ) ∈ ({1} : Finset ℚ)
     exact Finset.mem_singleton.mpr rfl
   have hvp : toyModelCY.volPoly = targetPoly sourceDataTwo.d toyModelCY.volGlobal := rfl
   have hres := cy_vol_mem_Gamma_and_sigma toyModelCY_member toyModelCY_hCY
@@ -606,22 +606,22 @@ noncomputable def toyFamilyData : FamilyData ℚ ℚ ℚ ℚ ℚ ℕ ℕ where
 theorem toyFamilyMember :
     FamilyMemberPred toyGeometryTheory sourceDataTwo toyFamilyData := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · show (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2
+  · change (0 : ℚ) ≤ 1 / 2 ∧ (1 / 2 : ℚ) ≤ 1 ∧ (0 : ℚ) ≤ 2
     norm_num
   · refine ⟨?_, ?_⟩
-    · show ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
+    · change ∃ n : ℕ, (1 : ℚ) = (n : ℚ)
       exact ⟨1, by norm_num⟩
-    · show (2 : ℚ) = (2 : ℚ) • (1 : ℚ)
+    · change (2 : ℚ) = (2 : ℚ) • (1 : ℚ)
       rw [smul_eq_mul]
       norm_num
-  · show (0 : ℚ) ≤ 1
+  · change (0 : ℚ) ≤ 1
     norm_num
-  · show (0 : ℚ) ≤ 1 / 2 ∧ (0 : ℚ) ≤ 2
+  · change (0 : ℚ) ≤ 1 / 2 ∧ (0 : ℚ) ≤ 2
     norm_num
   · intro s _hs
     exact toyModelData_member
   · intro s _hs
-    show (2 : ℚ) = 2
+    change (2 : ℚ) = 2
     rfl
 
 /-- Bundled `PolarisedFamily` value in the concrete small model. -/
@@ -660,7 +660,7 @@ noncomputable def toyKltSubfunctor :
 theorem toyKltFamilyMem : KltFamilyMem toyGeometryTheory sourceDataTwo toyFamilyData := by
   refine ⟨toyFamilyMember, ?_⟩
   intro s _hs
-  show (-1 : ℚ) < 1 / 2 ∧ (0 : ℚ) < 2
+  change (-1 : ℚ) < 1 / 2 ∧ (0 : ℚ) < 2
   norm_num
 
 theorem toyLCFamilyMem : LCFamilyMem toyGeometryTheory sourceDataTwo toyFamilyData :=
