@@ -16,6 +16,7 @@ jobs:
       - name: Build Lean project with PaperLib unified cache in cloud
         uses: leanprover/lean-action@v1
         with:
+          auto-config: "false"
           build: "true"
           test: "false"
           lint: "false"
