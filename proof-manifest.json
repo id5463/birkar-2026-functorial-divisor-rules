@@ -8,7 +8,11 @@
     "Papers/arxiv_2612_25799/CokernelAlgebraFitting.lean": "379f5b12a58240f182eed8feb60a0863b8a6c6cc90beee93a4e2ebe91e833ae7",
     "Papers/arxiv_2612_25799/JetNumerics.lean": "a43ed4ce6764561d365e2cc0a82c6aa2eaf57a88c28b5a6651f0e1cd3ed8a390",
     "Papers/arxiv_2612_25799/JetNumericsExamples.lean": "8a749c77444004edeae3cb8e5044b0053e2939ed9be574b01dba0f7baa4860b1",
-    "Papers/arxiv_2612_25799/JetNumericsWronskian.lean": "4028c6215f65df5d7e5f0bb1bcc9fc0ac8e2097ac669428f8ab8a609e5f1e0d7"
+    "Papers/arxiv_2612_25799/JetNumericsWronskian.lean": "4028c6215f65df5d7e5f0bb1bcc9fc0ac8e2097ac669428f8ab8a609e5f1e0d7",
+    "Papers/arxiv_2612_25799/TargetCoreData.lean": "6fa1c49e84f6ba6db28c21b850e577eff5888a82dd92a6bd4ad9a2610ebb681e",
+    "Papers/arxiv_2612_25799/TargetCoreModels.lean": "cd20469c6ca8592afd359bbe386e4fdc337ea8a24c0ca1fda115a60dd6bf6161",
+    "Papers/arxiv_2612_25799/TargetCoreRules.lean": "b811fa7e057cad485d367df303ee204fb612bf0619285a709e9abe7ad3c2f7ca",
+    "Papers/arxiv_2612_25799/TargetCoreVolume.lean": "4f69d8c2e20662bfeeace301a94bba3ffff6606627e842e5c510f41773f3d898"
   },
   "external_megatheorems": {}
 }
