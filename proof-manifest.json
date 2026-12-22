@@ -1,0 +1,8 @@
+{
+  "library": "Papers",
+  "source_library_name": "Papers_arxiv_2612_25799",
+  "modules": {
+    "Papers/arxiv_2612_25799/Basic.lean": "01a898fb6189043a97ae0accbca143c230f954e4abea40b5ce4980bae0ca82c5"
+  },
+  "external_megatheorems": {}
+}

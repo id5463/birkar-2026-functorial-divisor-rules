@@ -1,0 +1,56 @@
+version: "v0.4"
+
+project:
+  name: "arxiv-2612-25799"
+  description: "Lean 4 formalization of Functorial divisor rules and moduli of polarised varieties (arXiv:2612.25799v1)."
+  authors:
+    - "id5463"
+  license: "LicenseRef-MITNC-1.0"
+
+sources:
+  - title: "Functorial divisor rules and moduli of polarised varieties"
+    authors:
+      - "Caucher Birkar"
+    id: "https://arxiv.org/abs/2612.25799"
+    type: "article"
+    relationship: "formalizes"
+    license: "arXiv-nonexclusive-distrib-1.0"
+    license_url: "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2612.25799"
+    source_category: "arxiv"
+    arxiv: "2612.25799"
+    arxiv_version: "v1"
+    submitted_date: "2026-12-16"
+
+classification:
+  arxiv:
+    - "math.AG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "autonomous-llm"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+  external_megatheorem_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes and docs/SourceMap.md"
+
+review:
+  status: "agent-reviewed"

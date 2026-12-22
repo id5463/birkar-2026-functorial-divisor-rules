@@ -1,0 +1,11 @@
+Birkar Paper Formalization
+Copyright (c) 2026 id5463
+
+Original contributions in this repository are licensed under MIT + NO CLAUDE License
+(MITNC-1.0), SPDX LicenseRef-MITNC-1.0; see LICENSE. The canonical license text is from
+https://github.com/the-shop/mitnc.
+
+Third-party dependencies retain their upstream licenses (PaperLib, TauCeti, and Mathlib:
+Apache License 2.0). The source paper is by Caucher Birkar, arXiv:2612.25799v1, distributed
+by arXiv under http://arxiv.org/licenses/nonexclusive-distrib/1.0/. Raw LaTeX and PDF files
+are not committed. No claim is made to relicense PaperLib, TauCeti, or the source paper.

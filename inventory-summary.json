@@ -1,0 +1,44 @@
+{
+  "source": {
+    "arxiv": "2612.25799",
+    "version": "v1",
+    "title": "Functorial divisor rules and moduli of polarised varieties",
+    "authors": [
+      "Caucher Birkar"
+    ],
+    "tex_path_in_tarball": "canonical-marking-modular-compactification-12.tex",
+    "tex_sha256": "86968f3406101cd1ce31e4add109f28aac5e1a88b1943267f26e0b25f9cba11f",
+    "license_url": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+  },
+  "stats": {
+    "line_count": 7429,
+    "end_document_present": true,
+    "total_begin_tokens": 205,
+    "environment_end_counts": {
+      "CD": 2,
+      "abstract": 1,
+      "aligned": 11,
+      "array": 5,
+      "center": 1,
+      "constr": 1,
+      "cor": 9,
+      "document": 1,
+      "enumerate": 23,
+      "equation": 16,
+      "exa": 4,
+      "itemize": 27,
+      "lem": 8,
+      "pmatrix": 6,
+      "proof": 49,
+      "prop": 21,
+      "rem": 5,
+      "tabular": 1,
+      "thebibliography": 1,
+      "thm": 13
+    },
+    "tracked_item_count": 82,
+    "label_count_in_items": 57,
+    "unmapped_count": 82,
+    "items_sha256": "a7efe0be014f2f6aed342da3c2d8be58fa088e961bf4a9f67346eb9af3584403"
+  }
+}
