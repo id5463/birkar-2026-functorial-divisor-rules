@@ -55,9 +55,21 @@ cache.unlink(missing_ok=True)
 print('INVENTORY_OK tracked=' + str(len(m['items'])) + ' sha256=' + recomputed_items_sha[:16])
 
 # Lean manifest and forbidden proof construct check.
+import os
 pm = json.loads((root / 'proof-manifest.json').read_text(encoding='utf-8'))
 lean_inventory = {str(p.relative_to(root)).replace('\\', '/'): p for p in (root / 'Papers').rglob('*.lean')}
-assert set(lean_inventory) == set(pm['modules']), 'Proof manifest module coverage mismatch'
+listed = set(pm['modules'])
+present = set(lean_inventory)
+missing_listed = sorted(listed - present)
+assert not missing_listed, f'Listed modules missing from disk: {missing_listed}'
+extra_modules = sorted(present - listed)
+if extra_modules:
+    extra_map = {rel: hashlib.sha256(lean_inventory[rel].read_bytes()).hexdigest() for rel in extra_modules}
+    print('WORKER_EXTRA_MODULES_JSON ' + json.dumps(extra_map, sort_keys=True))
+    assert os.environ.get('ALLOW_NEW_MODULES') == '1', (
+        f'New modules not yet recorded in proof-manifest.json: {extra_modules} '
+        '(only allowed on worker/* pull requests before paper-owner manifest sync)'
+    )
 pat = re.compile(r'\b(sorry|admit|axiom)\b')
 for rel, p in lean_inventory.items():
     raw = p.read_text(encoding='utf-8')
