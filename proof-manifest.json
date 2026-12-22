@@ -13,7 +13,9 @@
     "Papers/arxiv_2612_25799/TargetCoreData.lean": "6fa1c49e84f6ba6db28c21b850e577eff5888a82dd92a6bd4ad9a2610ebb681e",
     "Papers/arxiv_2612_25799/TargetCoreModels.lean": "cd20469c6ca8592afd359bbe386e4fdc337ea8a24c0ca1fda115a60dd6bf6161",
     "Papers/arxiv_2612_25799/TargetCoreRules.lean": "b811fa7e057cad485d367df303ee204fb612bf0619285a709e9abe7ad3c2f7ca",
-    "Papers/arxiv_2612_25799/TargetCoreVolume.lean": "4f69d8c2e20662bfeeace301a94bba3ffff6606627e842e5c510f41773f3d898"
+    "Papers/arxiv_2612_25799/TargetCoreVolume.lean": "4f69d8c2e20662bfeeace301a94bba3ffff6606627e842e5c510f41773f3d898",
+    "Papers/arxiv_2612_25799/WeierstrassJetBridge.lean": "df0dd8e7ba013bf53a2c3ec6b7da4e83a7404e1737660e1b0afe08984402095a",
+    "Papers/arxiv_2612_25799/WeierstrassJetCartierBridge.lean": "3b146d7916b04693e76d94b8210e394d78406baae4e72d2283f19ac740ca9675"
   },
   "external_megatheorems": {}
 }
