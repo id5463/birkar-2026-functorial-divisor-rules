@@ -21,10 +21,8 @@ variable {R : Type*} [CommRing R] {S : Type*} [CommRing S] {T : Type*} [CommRing
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Determinant commutes with entrywise application of a ring homomorphism. -/
-theorem det_map_eq (f : R →+* S) (A : Matrix ι ι R) : (A.map f).det = f A.det := by
-  first
-  | exact (RingHom.map_det f A).symm
-  | simpa using (RingHom.map_det f A).symm
+theorem det_map_eq (f : R →+* S) (A : Matrix ι ι R) : (A.map f).det = f A.det :=
+  (RingHom.map_det f A).symm
 
 /-- Mapping the determinant ideal along `f` gives the determinant ideal of the mapped matrix. -/
 theorem map_span_det_eq (f : R →+* S) (A : Matrix ι ι R) :
@@ -116,7 +114,8 @@ theorem map_span_det_eq_top_of_surjective (f : R →+* S) (_hf : Function.Surjec
 theorem fittingIdeal_coker_map_eq_top_of_isUnit_det (f : R →+* S) (A : Matrix ι ι R)
     (hA : IsUnit A.det) :
     TauCeti.fittingIdeal S ((ι → S) ⧸ LinearMap.range (A.map f).mulVecLin) 0 = ⊤ := by
-  rw [← fittingIdeal_coker_map_matrix_eq f A, map_span_det_eq_top_of_isUnit_det f A hA]
+  rw [Matrix.fittingIdeal_coker_zero_eq_span_det, Ideal.span_singleton_eq_top, det_map_eq]
+  exact hA.map f
 
 /-- Specialization of base change to a quotient ring `R ⧸ I` (restriction to a closed subscheme). -/
 theorem fittingIdeal_coker_quotient_map_eq (I : Ideal R) (A : Matrix ι ι R) :
