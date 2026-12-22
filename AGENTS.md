@@ -5,10 +5,13 @@
   (`py_exec` when exposed by the parent runtime) and use `gh` / `gh api`. Never use `web_search`.
 - **All Lean builds, tests, and axiom audits run on GitHub Actions only.** Never run local `lake`
   or `lean` builds. Local Python parsing, hashing, git and gh scripts are allowed.
-- Keep `paper-map.json` as the machine-readable full environment inventory (82 non-layout
-  environments from the LaTeX source) plus `prose_blocks` for prose-defined structures. `items_sha256`
-  hashes the live items; `source_items_sha256` hashes the immutable source projection
-  (`id, env, label, start_line, end_line, raw_sha256`) verified in CI against fresh arXiv LaTeX.
+- Keep `paper-map.json` (`schema_version: 2.0.0`) as the machine-verified full-source disjoint
+  line partition (1307 units covering every body line between `\begin{document}` and `\end{document}`).
+  Separated metrics: `theorems_proved/61` (only `theorem_env` `status=proved`), `definitions_formalized`
+  (only `content_kind=definition` `status=formalized` mapped to real def/structure, never axiom),
+  `equations_proved` (`content_kind=equation` `status=proved`), `prose_connective_reviewed` (requires
+  reviewer & review_note). Never conflate them. README, docs/NEXT.md, docs/SourceMap.md, and
+  formalization.yaml carry CI-enforced exact metric lines/blocks (update them together).
 - Item statuses: `unmapped` (no Lean decls yet), `in_progress` (partial declarations exist, full
   paper environment statement not yet formalized/proved; `lean_declarations` lists what exists),
   `proved` (entire paper environment statement formalized and proved in Lean, with `lean_declarations`,

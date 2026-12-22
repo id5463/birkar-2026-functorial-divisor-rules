@@ -3,49 +3,45 @@ import hashlib, json, os, pathlib, re, sys, time, urllib.request, tarfile
 
 root = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'scripts'))
-from paper_inventory import parse_tex
-
-STATIC_FIELDS = ['id', 'env', 'label', 'start_line', 'end_line', 'raw_sha256']
-ALLOWED_STATUS = {'unmapped', 'in_progress', 'proved'}
-
-
-def static_items_sha(items):
-    proj = [{k: it[k] for k in STATIC_FIELDS} for it in items]
-    return hashlib.sha256(json.dumps(proj, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+from source_partition import (
+    build_partition, compute_stats, validate_units_policy,
+    immutable_projection, static_summary, canonical_hash,
+)
 
 
-def live_items_sha(items):
-    return hashlib.sha256(json.dumps(items, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+def metric_md_lines(st):
+    return [
+        f"- Theorems proved (`theorem_env` only): `{st['theorems_proved']} / {st['theorems_total']}`",
+        f"- Definitions formalized (definition units): `{st['definitions_formalized']} / {st['definition_units_total']}`",
+        f"- Equations proved (equation units): `{st['equations_proved']} / {st['equation_units_total']}`",
+        f"- Connective prose reviewed (reviewed, not theorems): `{st['prose_connective_reviewed']}`",
+    ]
+
+
+def metric_yaml_block(st):
+    return '\n'.join([
+        'paper_metrics:',
+        f"  theorems_proved: {st['theorems_proved']}",
+        f"  theorems_total: {st['theorems_total']}",
+        f"  definitions_formalized: {st['definitions_formalized']}",
+        f"  definition_units_total: {st['definition_units_total']}",
+        f"  equations_proved: {st['equations_proved']}",
+        f"  equation_units_total: {st['equation_units_total']}",
+        f"  prose_connective_reviewed: {st['prose_connective_reviewed']}",
+        f"  body_lines_partitioned: {st['body_line_count']}",
+    ]) + '\n'
 
 
 m = json.loads((root / 'paper-map.json').read_text(encoding='utf-8'))
 summary = json.loads((root / 'inventory-summary.json').read_text(encoding='utf-8'))
+assert m['schema_version'] == '2.0.0' and summary['schema_version'] == '2.0.0'
 
-# 1. Self-consistency and honesty invariants on committed map.
-recomputed_live = live_items_sha(m['items'])
-recomputed_static = static_items_sha(m['items'])
-assert recomputed_live == m['stats']['items_sha256'], 'Live items_sha256 stale in paper-map stats'
-assert recomputed_static == m['stats']['source_items_sha256'] == summary['stats']['source_items_sha256'], 'Static source_items_sha256 mismatch'
-assert len(m['items']) == m['stats']['tracked_item_count'] == summary['stats']['tracked_item_count']
-assert m['source']['tex_sha256'] == summary['source']['tex_sha256']
-unmapped_n = sum(1 for x in m['items'] if x['status'] == 'unmapped')
-inprog_n = sum(1 for x in m['items'] if x['status'] == 'in_progress')
-proved_n = sum(1 for x in m['items'] if x['status'] == 'proved')
-assert m['stats']['unmapped_count'] == unmapped_n
-assert m['stats'].get('in_progress_count', 0) == inprog_n
-assert m['stats'].get('proved_count', 0) == proved_n
-assert len({x['id'] for x in m['items']}) == len(m['items']), 'Duplicate item ids'
-for it in m['items']:
-    st = it['status']
-    assert st in ALLOWED_STATUS, f"Unknown status {st} in {it['id']}"
-    if st == 'unmapped':
-        assert not it['lean_declarations'], f"Unmapped item has Lean declarations: {it['id']}"
-    if st == 'proved':
-        assert it['lean_declarations'], f"Proved item lacks lean_declarations: {it['id']}"
-        assert it.get('cloud_run_url'), f"Proved item lacks cloud_run_url: {it['id']}"
-        assert it.get('axiom_footprint'), f"Proved item lacks axiom_footprint: {it['id']}"
+# 1. Committed map self-consistency & category honesty policy.
+units = m['units']
+validate_units_policy(units)
+assert canonical_hash(immutable_projection(units)) == m['stats']['immutable_units_sha256'], 'immutable_units_sha256 mismatch'
 
-# 2. Cloud CI downloads arXiv source into temporary storage and verifies exact source + immutable item structure.
+# 2. Download arXiv source in cloud and verify exact TeX hash + fresh disjoint partition.
 cache = pathlib.Path('.ci-arxiv-source.tar')
 urls = [
     'https://arxiv.org/e-print/2612.25799v1',
@@ -76,14 +72,58 @@ with tarfile.open(cache, 'r:*') as tf:
 assert tex_bytes is not None, 'Expected paper TeX not found in arXiv source tarball'
 assert hashlib.sha256(tex_bytes).hexdigest() == m['source']['tex_sha256'], 'Source TeX SHA-256 mismatch'
 tex_text = tex_bytes.decode('utf-8')
-s_fresh, items_fresh = parse_tex(tex_text)
-assert static_items_sha(items_fresh) == recomputed_static == s_fresh.get('source_items_sha256', static_items_sha(items_fresh)), 'Fresh LaTeX static inventory differs from committed paper-map'
-assert [x['id'] for x in items_fresh] == [x['id'] for x in m['items']], 'Item id sequence mismatch'
-assert s_fresh['tracked_item_count'] == m['stats']['tracked_item_count']
 cache.unlink(missing_ok=True)
-print('INVENTORY_OK tracked=' + str(len(m['items'])) + f' unmapped={unmapped_n} in_progress={inprog_n} proved={proved_n} source_sha={recomputed_static[:16]}')
 
-# 3. Lean manifest and forbidden proof construct check.
+bounds, fresh_units = build_partition(tex_text)
+assert len(fresh_units) == len(units), f'Unit count differs from fresh partition: {len(fresh_units)} vs {len(units)}'
+assert immutable_projection(fresh_units) == immutable_projection(units), 'Committed immutable units differ from fresh arXiv partition'
+
+# Explicit per-line disjointness and non-blank non-comment line coverage on committed units.
+from source_partition import strip_tex_comment
+tex_lines = tex_text.splitlines()
+A, B = bounds['body_first_line'], bounds['body_last_line']
+assert units[0]['start_line'] == A and units[-1]['end_line'] == B
+covered = [0] * (B + 2)
+for u in units:
+    assert u['start_line'] <= u['end_line']
+    for ln in range(u['start_line'], u['end_line'] + 1):
+        covered[ln] += 1
+noncomment_total = 0
+for ln in range(A, B + 1):
+    assert covered[ln] == 1, f'Body line {ln} covered {covered[ln]} times (expected exactly 1)'
+    if strip_tex_comment(tex_lines[ln - 1]).strip():
+        noncomment_total += 1
+assert noncomment_total == m['stats']['noncomment_line_count']
+assert m['stats']['theorems_total'] == 61
+assert all(u['unit_type'] != 'theorem_env' or u['env'] not in ('abstract', 'CD', 'pmatrix', 'aligned', 'thebibliography', 'itemize', 'equation', 'proof') for u in units)
+
+expected_stats = compute_stats(tex_text, bounds, units)
+assert m['stats'] == expected_stats, 'paper-map stats do not equal recomputed stats from units'
+expected_static = static_summary(bounds, compute_stats(tex_text, bounds, fresh_units))
+assert summary['static_stats'] == expected_static, 'inventory-summary.json static_stats mismatch'
+assert summary['source']['tex_sha256'] == m['source']['tex_sha256']
+
+# Public progress reports must carry exact machine-derived metric lines/blocks (no drift).
+for rel in ('README.md', 'docs/SourceMap.md', 'docs/NEXT.md'):
+    doc = (root / rel).read_text(encoding='utf-8')
+    for line in metric_md_lines(expected_stats):
+        assert line in doc, f'Stale or missing metric line in {rel}: {line}'
+fy = (root / 'formalization.yaml').read_text(encoding='utf-8')
+assert 'sorry_count: 0' in fy and 'sorry_in_definitions: 0' in fy
+assert metric_yaml_block(expected_stats) in fy, 'formalization.yaml paper_metrics block mismatch with paper-map stats'
+
+st = expected_stats
+print(
+    'SOURCE_PARTITION_OK '
+    f"body_lines={st['body_line_count']} noncomment={st['noncomment_line_count']} "
+    f"units={st['unit_count']} type_counts={st['unit_type_counts']} "
+    f"theorems_proved={st['theorems_proved']}/{st['theorems_total']} "
+    f"definitions_formalized={st['definitions_formalized']}/{st['definition_units_total']} "
+    f"equations_proved={st['equations_proved']}/{st['equation_units_total']} "
+    f"prose_connective_reviewed={st['prose_connective_reviewed']}"
+)
+
+# 3. Lean manifest and forbidden proof construct check (worker PR new modules supported).
 pm = json.loads((root / 'proof-manifest.json').read_text(encoding='utf-8'))
 lean_inventory = {str(p.relative_to(root)).replace('\\', '/'): p for p in (root / 'Papers').rglob('*.lean')}
 listed = set(pm['modules'])
@@ -107,8 +147,6 @@ for rel, p in lean_inventory.items():
     if rel in pm['modules']:
         assert hashlib.sha256(p.read_bytes()).hexdigest() == pm['modules'][rel], f'Source hash changed without manifest update: {rel}'
 
-fy = (root / 'formalization.yaml').read_text(encoding='utf-8')
-assert 'sorry_count: 0' in fy and 'sorry_in_definitions: 0' in fy
 print('MANIFEST_AND_FORBIDDEN_TOKEN_CHECK_OK modules=', len(lean_inventory))
 
 # 4. Check #print axioms audit log if path supplied.
