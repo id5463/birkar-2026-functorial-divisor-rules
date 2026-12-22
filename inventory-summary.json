@@ -1,4 +1,5 @@
 {
+  "schema_version": "2.0.0",
   "source": {
     "arxiv": "2612.25799",
     "version": "v1",
@@ -8,37 +9,31 @@
     ],
     "tex_path_in_tarball": "canonical-marking-modular-compactification-12.tex",
     "tex_sha256": "86968f3406101cd1ce31e4add109f28aac5e1a88b1943267f26e0b25f9cba11f",
-    "license_url": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    "license_url": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "doc_begin_line": 109,
+    "doc_end_line": 7428,
+    "body_first_line": 110,
+    "body_last_line": 7427,
+    "body_line_count": 7318
   },
-  "stats": {
-    "line_count": 7429,
-    "end_document_present": true,
-    "total_begin_tokens": 205,
-    "environment_end_counts": {
-      "CD": 2,
-      "abstract": 1,
-      "aligned": 11,
-      "array": 5,
-      "center": 1,
-      "constr": 1,
-      "cor": 9,
-      "document": 1,
-      "enumerate": 23,
-      "equation": 16,
-      "exa": 4,
-      "itemize": 27,
-      "lem": 8,
-      "pmatrix": 6,
-      "proof": 49,
-      "prop": 21,
-      "rem": 5,
-      "tabular": 1,
-      "thebibliography": 1,
-      "thm": 13
+  "static_stats": {
+    "doc_begin_line": 109,
+    "doc_end_line": 7428,
+    "body_first_line": 110,
+    "body_last_line": 7427,
+    "body_line_count": 7318,
+    "noncomment_line_count": 6705,
+    "unit_count": 1307,
+    "unit_type_counts": {
+      "display_block": 446,
+      "prose_block": 800,
+      "theorem_env": 61
     },
-    "tracked_item_count": 82,
-    "label_count_in_items": 57,
-    "unmapped_count": 82,
-    "source_items_sha256": "0ff790441e44825223f04cfa686682e899f1ae400740cb53a1d08f74287fc1f7"
+    "theorems_total": 61,
+    "definition_units_total": 134,
+    "equation_units_total": 403,
+    "prose_block_total": 800,
+    "frontmatter_and_bibliography_units": 2,
+    "immutable_units_sha256": "e8af396876331c08bb51f5fdd1d719974d52883cc9e29fe0d13e2d55a67c7915"
   }
 }
