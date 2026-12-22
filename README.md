@@ -20,15 +20,28 @@ paper-package conventions and a transparent literature ledger.
    mechanism, with exact bibliographic citation and original theorem number, independent
    statement review, and complete transitive axiom-ledger recording. They are discharged
    incrementally as proofs or verified upstream implementations become available.
-3. `paper-map.json` tracks every non-layout LaTeX environment until `\end{document}`.
-   Being indexed (100%) is reported separately from being formalized in Lean (count of
-   status `proved`). `proof-manifest.json` binds exact Lean source hashes.
+3. `paper-map.json` (`schema_version` `2.0.0`) partitions every line of the paper body between
+   `\begin{document}` and `\end{document}` into 1307 pairwise disjoint intervals covering all
+   7318 body lines (6705 non-blank non-comment lines), verified line-by-line in CI against a fresh
+   download of the arXiv source. Units are strictly classified as `theorem_env` (61 formal theorem
+   environments), `display_block`, or `prose_block`, and progress metrics are reported separately
+   for theorems, definitions, equations, and reviewed connective prose (never conflated).
+   `proof-manifest.json` binds exact Lean source hashes.
 
 ## Current state
 
-Initial bootstrap establishes the PaperLib build, CI axiom/manifest gate, and full source
-environment inventory. It does not claim that the paper's theorems have already been
-formalized. Current proved counts and next assignments live in `docs/NEXT.md`.
+PaperLib build, strict three-axiom CI gate, and 100% line-disjoint source partition are established
+on `main` (bootstrap merged). Schema v2 separates the 61 formal theorem environments from prose
+definitions, display equations, narrative prose, frontmatter, and bibliography. No paper theorem
+environment is claimed proved yet; `Basic.lean` proves 5 preliminary `Φ_c` and `v t^d` helper lemmas.
+Metrics below are machine-verified in CI against `paper-map.json`:
+
+- Theorems proved (`theorem_env` only): `0 / 61`
+- Definitions formalized (definition units): `0 / 134`
+- Equations proved (equation units): `0 / 403`
+- Connective prose reviewed (reviewed, not theorems): `0`
+
+Assignments and wave status live in `docs/NEXT.md`.
 
 ## Formalization notes
 
