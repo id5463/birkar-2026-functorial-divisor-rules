@@ -1,6 +1,7 @@
 module
 public import Mathlib
 public import Papers.arxiv_2612_25799.JetNumerics
+public import Papers.arxiv_2612_25799.JetNumericsExamples
 
 @[expose] public section
 
@@ -129,6 +130,62 @@ theorem MLineBundleClass_twist_three_invariant {V : Type*} [AddCommGroup V] (P E
 theorem R2_class_independent_of_twist {V : Type*} [AddCommGroup V] (P E n : V) :
     MLineBundleClass (P + 3 • n) (E + 3 • n) = P - E :=
   twist_three_cancel P E n
+
+/-- Natural-index parameter function for vanishing sequence `(0, 1, n)`. -/
+def planeCubicNatSeq (n : ℕ) (i : ℕ) : ℕ :=
+  if i = 0 then 0 else if i = 1 then 1 else n
+
+theorem planeCubicNatSeq_zero (n : ℕ) : planeCubicNatSeq n 0 = 0 := by
+  simp [planeCubicNatSeq]
+
+theorem planeCubicNatSeq_one (n : ℕ) : planeCubicNatSeq n 1 = 1 := by
+  simp [planeCubicNatSeq]
+
+theorem planeCubicNatSeq_two (n : ℕ) : planeCubicNatSeq n 2 = n := by
+  simp [planeCubicNatSeq]
+
+/-- Sum over `Finset.range 3` of `a i - i` for `(0, 1, n)` equals `n - 2`. -/
+theorem planeCubicNatSeq_range_sum (n : ℕ) :
+    ∑ i ∈ Finset.range 3, (planeCubicNatSeq n i - i) = n - 2 := by
+  simp [Finset.sum_range_succ, planeCubicNatSeq] <;> omega
+
+/-- Instance of general `wronskianMultiplicity` at `m = 2` for `(0, 1, n)`. -/
+theorem planeCubic_wronskianMultiplicity_nat (n : ℕ) :
+    wronskianMultiplicity (planeCubicNatSeq n) 2 = n - 2 := by
+  unfold wronskianMultiplicity
+  exact planeCubicNatSeq_range_sum n
+
+/-- Bundled plane-cubic `n ∈ {2, 3}` facts: `StrictMono`, `range 3` sum, general `m = 2` multiplicity,
+and multiplicity value in `{0, 1}` (0 for non-flex `n = 2`, 1 for simple flex `n = 3`). -/
+theorem planeCubic_vanishing_sequence_mem {n : ℕ} (hn : n ∈ ({2, 3} : Finset ℕ)) :
+    StrictMono (planeCubicSeq n) ∧
+      (∑ i ∈ Finset.range 3, (planeCubicNatSeq n i - i) = n - 2) ∧
+      (wronskianMultiplicity (planeCubicNatSeq n) 2 = n - 2) ∧
+      (n - 2 ∈ ({0, 1} : Finset ℕ)) := by
+  have hn' : n = 2 ∨ n = 3 := by simpa using hn
+  have hle : 2 ≤ n := by omega
+  refine ⟨planeCubicSeq_strictMono hle, planeCubicNatSeq_range_sum n,
+    planeCubic_wronskianMultiplicity_nat n, ?_⟩
+  rcases hn' with rfl | rfl <;> decide
+
+/-- Small-parameter `t < 1` numeric klt bound for multiplicity `mult ∈ {0, 1}`:
+`0 ≤ t * mult ∧ t * mult < 1` for `0 < t < 1`. -/
+theorem klt_mult_t_bound {mult : ℕ} (hm : mult ∈ ({0, 1} : Finset ℕ)) {t : ℚ}
+    (ht0 : 0 < t) (ht1 : t < 1) :
+    0 ≤ t * (mult : ℚ) ∧ t * (mult : ℚ) < 1 := by
+  have hm' : mult = 0 ∨ mult = 1 := by simpa using hm
+  rcases hm' with rfl | rfl
+  · norm_num
+  · simp only [Nat.cast_one, mul_one]
+    exact ⟨ht0.le, ht1⟩
+
+/-- Plane-cubic small `t` bound specialized to vanishing parameter `n ∈ {2, 3}` and multiplicity `n - 2`. -/
+theorem planeCubic_klt_t_bound {n : ℕ} (hn : n ∈ ({2, 3} : Finset ℕ)) {t : ℚ}
+    (ht0 : 0 < t) (ht1 : t < 1) :
+    0 ≤ t * ((n - 2 : ℕ) : ℚ) ∧ t * ((n - 2 : ℕ) : ℚ) < 1 := by
+  have hn' : n = 2 ∨ n = 3 := by simpa using hn
+  refine klt_mult_t_bound ?_ ht0 ht1
+  rcases hn' with rfl | rfl <;> decide
 
 end JetNumerics
 end Papers.arxiv_2612_25799
