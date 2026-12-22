@@ -2,7 +2,10 @@
   "library": "Papers",
   "source_library_name": "Papers_arxiv_2612_25799",
   "modules": {
-    "Papers/arxiv_2612_25799/Basic.lean": "01a898fb6189043a97ae0accbca143c230f954e4abea40b5ce4980bae0ca82c5"
+    "Papers/arxiv_2612_25799/Basic.lean": "01a898fb6189043a97ae0accbca143c230f954e4abea40b5ce4980bae0ca82c5",
+    "Papers/arxiv_2612_25799/CokernelAlgebraBaseChange.lean": "3d7ffd43bffd845438ace97197587dcb7d9d617395a330588c91d1ef07542ef5",
+    "Papers/arxiv_2612_25799/CokernelAlgebraDiagonal.lean": "4392a34d851e232c473e4aeab5b1a02cebf3991c985e91ef38991319897bd23b",
+    "Papers/arxiv_2612_25799/CokernelAlgebraFitting.lean": "379f5b12a58240f182eed8feb60a0863b8a6c6cc90beee93a4e2ebe91e833ae7"
   },
   "external_megatheorems": {}
 }
