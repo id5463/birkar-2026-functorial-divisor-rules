@@ -1,4 +1,4 @@
-name = "arxiv-2612-25799"
+name = "Arxiv2612_25799"
 defaultTargets = ["Papers_arxiv_2612_25799"]
 platformIndependent = true
 enableArtifactCache = true

@@ -135,7 +135,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "arxiv-2612-25799",
+  "name": "Arxiv2612_25799",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }
