@@ -469,6 +469,10 @@ def validate_units_policy(units):
             assert u['lean_declarations'], f"proved without lean_declarations: {u['id']}"
             assert u.get('cloud_run_url'), f"proved without cloud_run_url: {u['id']}"
             assert u.get('axiom_footprint'), f"proved without axiom_footprint: {u['id']}"
+            # Independent statement-faithfulness review by a non-writer before marking proved:
+            assert u.get('reviewer') and u.get('review_note'), f"proved needs non-writer reviewer and review_note (statement-faithfulness review by non-writer): {u['id']}"
+            if u.get('worker'):
+                assert u['reviewer'] != u['worker'], f"proved reviewer must be independent of writer/worker: {u['id']}"
         if st == 'formalized':
             assert ck == 'definition', f"formalized allowed only for content_kind=definition: {u['id']}"
             assert u['lean_declarations'], f"formalized without lean_declarations: {u['id']}"
