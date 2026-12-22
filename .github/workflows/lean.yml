@@ -11,21 +11,36 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Raise vm.max_map_count for large olean environments
+        shell: bash
+        run: |
+          sudo sysctl -w vm.max_map_count=1048576 || true
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Build Lean project with PaperLib unified cache in cloud
+      - name: Install elan and fetch Mathlib/TauCeti/PaperLib unified cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf             | sh -s -- -y --default-toolchain none --no-modify-path
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake exe cache get --strict             --cache-dir "${RUNNER_TEMP:-$PWD/.lake}/lake-cache-store"
+          rm -rf "$HOME/.cache/mathlib"
+      - name: Build Lean project and run lean-action axiom audit in cloud
         uses: leanprover/lean-action@v1
         with:
+          use-github-cache: "false"
+          use-mathlib-cache: "false"
           build: "true"
           test: "false"
           lint: "false"
-          use-mathlib-cache: "true"
           axiom-audit: "true"
           axiom-audit-root: "Papers.arxiv_2612_25799"
           axiom-audit-allow: "propext,Classical.choice,Quot.sound"
       - name: Run Audit.lean and source/manifest verification in cloud
         shell: bash
         run: |
+          export PATH="$HOME/.elan/bin:$PATH"
           lake env lean Audit.lean > manual-audit.log 2>&1
           cat manual-audit.log
           python3 scripts/verify_repo.py manual-audit.log
