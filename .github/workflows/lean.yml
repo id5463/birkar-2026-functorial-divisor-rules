@@ -13,17 +13,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Build Lean project with PaperLib unified cache in cloud
-        uses: leanprover/lean-action@v1
-        with:
-          auto-config: "false"
-          build: "true"
-          test: "false"
-          lint: "false"
-          use-mathlib-cache: "true"
-          axiom-audit: "true"
-          axiom-audit-root: "Papers.arxiv_2612_25799"
-          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
+      - name: Install official elan in cloud
+        shell: bash
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve Lake manifest in cloud
+        shell: bash
+        run: lake update
+      - name: Fetch unified PaperLib prebuilt cache in cloud (optimization)
+        shell: bash
+        run: lake exe cache get || true
+      - name: Build Lean package in cloud
+        shell: bash
+        run: lake build
+      - name: Run kernel module checker in cloud
+        shell: bash
+        run: lake env leanchecker Papers.arxiv_2612_25799.Basic || lake env leanchecker
       - name: Run Audit.lean and source/manifest verification in cloud
         shell: bash
         run: |
