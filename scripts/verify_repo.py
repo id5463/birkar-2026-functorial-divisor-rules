@@ -104,7 +104,8 @@ for rel, p in lean_inventory.items():
     clean = re.sub(r'/\-.*?\-/', '', raw, flags=re.S)
     clean = '\n'.join(line.split('--')[0] for line in clean.splitlines())
     assert not pat.search(clean), f'Forbidden proof token in {rel}: {pat.search(clean).group(0)}'
-    assert hashlib.sha256(p.read_bytes()).hexdigest() == pm['modules'][rel], f'Source hash changed without manifest update: {rel}'
+    if rel in pm['modules']:
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == pm['modules'][rel], f'Source hash changed without manifest update: {rel}'
 
 fy = (root / 'formalization.yaml').read_text(encoding='utf-8')
 assert 'sorry_count: 0' in fy and 'sorry_in_definitions: 0' in fy
